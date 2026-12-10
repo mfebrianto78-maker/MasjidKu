@@ -348,6 +348,8 @@ body{
 .vf-approve{background:var(--brand);}
 .vf-reject{background:#ef4444;}
 .vf-suspend{background:#6b7280;}
+.vf-edit{background:var(--brand-dark);}
+.vf-delete{background:#7f1d1d;}
 
 .galeri-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}
 .galeri-item{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--brand-light);}
@@ -1094,6 +1096,36 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
     </div>
 
     <div id="verifikasi-list" style="margin-top:16px;"></div>
+
+    <div id="verifikasi-edit" hidden>
+      <h2 style="font-size:15px;font-weight:800;margin:0 0 4px;">Edit Data Masjid</h2>
+      <p class="muted" style="margin:0 0 12px;">Perbaiki data yang tidak valid atau tidak sesuai.</p>
+      <form id="form-edit-masjid" class="manage-form">
+        <input required placeholder="Nama Masjid" id="em-name" />
+        <input required placeholder="Alamat" id="em-address" />
+        <div class="form-row">
+          <input placeholder="Kelurahan/Desa" id="em-village" />
+          <input placeholder="Kecamatan" id="em-district" />
+        </div>
+        <div class="form-row">
+          <input placeholder="Kota/Kabupaten" id="em-city" />
+          <input placeholder="Provinsi" id="em-province" />
+        </div>
+        <input placeholder="No. Telepon" id="em-phone" />
+        <input placeholder="Website" id="em-website" />
+        <textarea placeholder="Deskripsi" id="em-description" rows="5"></textarea>
+        <label class="photo-picker">
+          <img id="em-photo-preview" hidden />
+          <span id="em-photo-picker-text">📷 Ganti Foto (opsional)</span>
+          <input type="file" id="em-photo" accept="image/png,image/jpeg,image/webp" hidden />
+        </label>
+        <p id="em-error" class="auth-error" role="alert" hidden></p>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-secondary" id="btn-cancel-em">Batal</button>
+          <button type="submit" class="btn-primary" style="flex:1;">Simpan</button>
+        </div>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -2027,6 +2059,9 @@ document.getElementById('verifikasi-filters').addEventListener('click', (e) => {
 async function loadVerifikasiList() {
   const listEl = document.getElementById('verifikasi-list')
   listEl.innerHTML = '<div class="empty-state">Memuat...</div>'
+  document.getElementById('verifikasi-edit').hidden = true
+  document.getElementById('verifikasi-filters').style.display = ''
+  listEl.hidden = false
 
   const { data, error } = await supabase
     .from('masjids')
@@ -2051,6 +2086,10 @@ async function loadVerifikasiList() {
           ${m.verification_status !== 'rejected' ? `<button class="vf-reject" data-action="rejected" data-id="${m.id}">❌ Tolak</button>` : ''}
           ${m.verification_status === 'verified' ? `<button class="vf-suspend" data-action="suspended" data-id="${m.id}">⏸ Suspend</button>` : ''}
         </div>
+        <div class="verifikasi-actions" style="margin-top:8px;">
+          <button class="vf-edit" data-edit="${m.id}">✏️ Edit</button>
+          <button class="vf-delete" data-delete="${m.id}">🗑️ Hapus</button>
+        </div>
       </div>
     </div>
   `).join('')
@@ -2064,7 +2103,114 @@ async function loadVerifikasiList() {
       loadVerifikasiList()
     })
   })
+
+  listEl.querySelectorAll('[data-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => openEditMasjid(data.find((x) => x.id === btn.dataset.edit)))
+  })
+
+  listEl.querySelectorAll('[data-delete]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const m = data.find((x) => x.id === btn.dataset.delete)
+      if (!confirm(`Hapus "${m.name}" secara permanen?\n\nSemua kegiatan, pengumuman, galeri, dan data pengurus masjid ini ikut terhapus. Tindakan ini tidak bisa dibatalkan.`)) return
+      const { data: deleted, error } = await supabase.from('masjids').delete().eq('id', m.id).select('id')
+      if (error) { alert(error.message); return }
+      if (!deleted || !deleted.length) { alert('Gagal menghapus: tidak ada akses.'); return }
+      loadVerifikasiList()
+    })
+  })
 }
+
+// ---- Edit data masjid oleh admin ----
+let editingAdminMasjidId = null
+
+function openEditMasjid(m) {
+  editingAdminMasjidId = m.id
+  document.getElementById('em-name').value = m.name || ''
+  document.getElementById('em-address').value = m.address || ''
+  document.getElementById('em-village').value = m.village || ''
+  document.getElementById('em-district').value = m.district || ''
+  document.getElementById('em-city').value = m.city || ''
+  document.getElementById('em-province').value = m.province || ''
+  document.getElementById('em-phone').value = m.phone || ''
+  document.getElementById('em-website').value = m.website || ''
+  document.getElementById('em-description').value = m.description || ''
+  document.getElementById('em-photo').value = ''
+  const prev = document.getElementById('em-photo-preview')
+  if (m.photo_url) {
+    prev.src = m.photo_url
+    prev.hidden = false
+    document.getElementById('em-photo-picker-text').textContent = 'Ganti foto (opsional)'
+  } else {
+    prev.hidden = true
+    document.getElementById('em-photo-picker-text').textContent = '📷 Tambah Foto (opsional)'
+  }
+  document.getElementById('em-error').hidden = true
+  document.getElementById('verifikasi-filters').style.display = 'none'
+  document.getElementById('verifikasi-list').hidden = true
+  document.getElementById('verifikasi-edit').hidden = false
+}
+
+function closeEditMasjid() {
+  editingAdminMasjidId = null
+  loadVerifikasiList()
+}
+
+document.getElementById('btn-cancel-em').addEventListener('click', closeEditMasjid)
+
+document.getElementById('em-photo').addEventListener('change', (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  const prev = document.getElementById('em-photo-preview')
+  prev.src = URL.createObjectURL(file)
+  prev.hidden = false
+  document.getElementById('em-photo-picker-text').textContent = file.name
+})
+
+document.getElementById('form-edit-masjid').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  const errEl = document.getElementById('em-error')
+  errEl.hidden = true
+  const submitBtn = e.target.querySelector('button[type="submit"]')
+  submitBtn.disabled = true
+  const original = submitBtn.textContent
+  try {
+    const val = (id) => document.getElementById(id).value.trim()
+    const payload = {
+      name: val('em-name'),
+      address: val('em-address'),
+      village: val('em-village') || null,
+      district: val('em-district') || null,
+      city: val('em-city') || null,
+      province: val('em-province') || null,
+      phone: val('em-phone') || null,
+      website: val('em-website') || null,
+      description: val('em-description') || null,
+      updated_at: new Date().toISOString(),
+    }
+    const file = document.getElementById('em-photo').files[0]
+    if (file) {
+      submitBtn.textContent = 'Mengunggah foto...'
+      const uid = await getCurrentUserId()
+      const ext = file.name.split('.').pop()
+      const path = `${uid}/masjid-edit-${Date.now()}.${ext}`
+      const { error: uploadError } = await supabase.storage.from('mosque-images').upload(path, file)
+      if (uploadError) throw uploadError
+      const { data: pd } = supabase.storage.from('mosque-images').getPublicUrl(path)
+      payload.photo_url = pd.publicUrl
+    }
+    submitBtn.textContent = 'Menyimpan...'
+    const { data: updated, error } = await supabase.from('masjids').update(payload).eq('id', editingAdminMasjidId).select('id')
+    if (error) throw error
+    if (!updated || !updated.length) throw new Error('Perubahan tidak tersimpan (tidak ada akses).')
+    closeEditMasjid()
+  } catch (err) {
+    errEl.textContent = err.message || 'Terjadi kesalahan. Silakan coba lagi.'
+    errEl.hidden = false
+  } finally {
+    submitBtn.disabled = false
+    submitBtn.textContent = original
+  }
+})
 
 // ===== Phase 4: Al-Qur'an (EQuran.id API) ===================
 // ============================================================
