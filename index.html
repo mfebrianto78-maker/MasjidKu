@@ -597,6 +597,86 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
 .nav-item.active{color:var(--brand);}
 .nav-item.active svg{stroke-width:2.4;}
 
+
+/* ---- Tasbih Digital ---- */
+.tasbih-card{
+  width:100%;margin-top:16px;border:1px solid var(--border);border-radius:20px;padding:14px 16px;
+  display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;
+  background:linear-gradient(135deg,#FFFBF0,#fff);box-shadow:0 4px 14px rgba(212,169,74,0.14);
+  -webkit-tap-highlight-color:transparent;
+}
+.tasbih-card:active{transform:scale(0.99);}
+.tasbih-mini{position:relative;width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.tasbih-mini svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
+.tm-track{fill:none;stroke:rgba(15,92,63,0.12);stroke-width:4;}
+.tm-fill{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .25s ease;}
+.tasbih-mini b{font-size:14px;color:var(--brand-dark);font-variant-numeric:tabular-nums;}
+.tasbih-card-text{flex:1;display:flex;flex-direction:column;min-width:0;}
+.tasbih-card-text b{font-size:14px;color:var(--brand-dark);}
+.tasbih-card-text small{font-size:11px;color:rgba(27,36,32,0.55);margin-top:2px;}
+.tasbih-card-cta{background:var(--brand);color:#fff;font-size:12px;font-weight:700;padding:9px 16px;border-radius:999px;}
+
+.tasbih-shell{
+  background:linear-gradient(180deg,var(--brand-dark) 0%,var(--brand) 100%);color:#fff;
+  padding:40px 20px calc(24px + env(safe-area-inset-bottom,0px));
+}
+.tasbih-shell [hidden]{display:none !important;}
+.tasbih-shell .back-btn{color:#fff;}
+.tasbih-title{font-size:22px;font-weight:800;margin:0;}
+.tasbih-sub{font-size:13px;color:rgba(255,255,255,0.7);margin:4px 0 0;}
+.tasbih-stats{display:flex;gap:10px;margin-top:18px;}
+.tasbih-stat{flex:1;background:rgba(255,255,255,0.1);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;}
+.tasbih-stat small{font-size:11px;color:rgba(255,255,255,0.7);}
+.tasbih-stat b{font-size:18px;font-variant-numeric:tabular-nums;}
+.tasbih-stage{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:24px auto 0;}
+.tasbih-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none;}
+.tb-ring-track{fill:none;stroke:rgba(255,255,255,0.15);stroke-width:8;}
+.tb-ring-fill{fill:none;stroke:var(--gold);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .2s ease;}
+.tasbih-stage.done .tb-ring-fill{filter:drop-shadow(0 0 8px rgba(212,169,74,0.85));}
+.tasbih-tap{
+  position:absolute;inset:7%;border-radius:50%;border:none;cursor:pointer;font-family:inherit;
+  background:radial-gradient(circle at 35% 30%,#ffffff 0%,#E8F3ED 55%,#CFE5D9 100%);color:var(--brand-dark);
+  box-shadow:0 14px 30px rgba(0,0,0,0.28),inset 0 -6px 14px rgba(15,92,63,0.12);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:transform .08s ease;
+}
+.tasbih-tap:active{transform:scale(0.97);}
+.tasbih-tap:focus-visible{outline:3px solid var(--gold);outline-offset:3px;}
+.tasbih-num{font-size:clamp(52px,16vw,72px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+.tasbih-num.bump{animation:tbump .14s ease;}
+.tasbih-of{font-size:13px;color:rgba(15,92,63,0.7);margin-top:6px;font-weight:600;}
+@keyframes tbump{0%{transform:scale(1);}50%{transform:scale(1.1);}100%{transform:scale(1);}}
+@media (prefers-reduced-motion:reduce){.tasbih-num.bump{animation:none;}.tm-fill,.tb-ring-fill{transition:none;}}
+.tasbih-msg{min-height:20px;text-align:center;font-size:13px;margin:18px 0 0;color:rgba(255,255,255,0.75);}
+.tasbih-msg.done{color:var(--gold);font-weight:700;}
+.tasbih-chips{display:flex;gap:8px;margin-top:16px;}
+.tasbih-chip{
+  flex:1;border:1px solid rgba(255,255,255,0.25);background:transparent;color:#fff;border-radius:12px;
+  padding:12px 4px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;
+}
+.tasbih-chip.active{background:var(--gold);color:var(--brand-dark);border-color:var(--gold);}
+.tasbih-custom{display:flex;gap:8px;margin-top:10px;}
+.tasbih-custom input{
+  flex:1;min-width:0;border-radius:12px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.1);
+  color:#fff;padding:12px 14px;font-size:15px;font-family:inherit;outline:none;
+}
+.tasbih-custom input::placeholder{color:rgba(255,255,255,0.5);}
+.tasbih-custom input:focus{border-color:var(--gold);}
+.tasbih-custom button{
+  border:none;border-radius:12px;background:var(--gold);color:var(--brand-dark);font-weight:700;
+  padding:0 18px;font-size:13px;font-family:inherit;cursor:pointer;
+}
+.tasbih-err{font-size:12px;color:#FECACA;margin:6px 0 0;}
+.tasbih-actions{display:flex;gap:8px;margin-top:16px;}
+.tasbih-actions button,.tasbih-confirm button{
+  flex:1;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:#fff;
+  padding:13px 8px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;
+}
+.tasbih-actions button:active,.tasbih-confirm button:active{background:rgba(255,255,255,0.2);}
+.tasbih-confirm{display:flex;align-items:center;gap:8px;margin-top:10px;background:rgba(0,0,0,0.18);border-radius:14px;padding:10px;}
+.tasbih-confirm span{flex:2;font-size:12px;color:rgba(255,255,255,0.85);padding-left:4px;}
+.tasbih-confirm .tb-yes{background:#fff;color:var(--brand-dark);}
 </style>
 </head>
 <body>
@@ -686,6 +766,18 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
         </div>
       </div>
       <p class="hijri-date" id="hijri-date-label"></p>
+
+      <button class="tasbih-card" id="btn-open-tasbih" type="button" aria-label="Buka Tasbih Digital">
+        <span class="tasbih-mini" aria-hidden="true">
+          <svg viewBox="0 0 44 44"><circle class="tm-track" cx="22" cy="22" r="18"/><circle class="tm-fill" id="tasbih-mini-fill" cx="22" cy="22" r="18"/></svg>
+          <b id="tasbih-mini-count">0</b>
+        </span>
+        <span class="tasbih-card-text">
+          <b>Tasbih Digital</b>
+          <small id="tasbih-card-sub">Target 33 · ketuk untuk mulai</small>
+        </span>
+        <span class="tasbih-card-cta">Mulai</span>
+      </button>
 
       <div class="quote-card">
         "Sesungguhnya yang memakmurkan masjid-masjid Allah hanyalah orang-orang yang beriman
@@ -1262,6 +1354,57 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
     <div id="belajar-view-ceramah-player" style="padding:40px 20px 24px;" hidden>
       <button class="back-btn" id="ceramah-player-back">‹ Kembali</button>
       <div id="ceramah-player-content"></div>
+    </div>
+  </div>
+</section>
+
+<section id="screen-tasbih" class="screen">
+  <div class="app-shell tasbih-shell">
+    <button class="back-btn" id="tasbih-back" type="button">‹ Kembali</button>
+    <h1 class="tasbih-title">Tasbih Digital</h1>
+    <p class="tasbih-sub">Ketuk lingkaran untuk menghitung dzikir.</p>
+
+    <div class="tasbih-stats">
+      <div class="tasbih-stat"><small>Putaran selesai</small><b id="tasbih-rounds">0</b></div>
+      <div class="tasbih-stat"><small>Total ketukan</small><b id="tasbih-total">0</b></div>
+    </div>
+
+    <div class="tasbih-stage" id="tasbih-stage">
+      <svg class="tasbih-ring" viewBox="0 0 260 260" aria-hidden="true">
+        <circle class="tb-ring-track" cx="130" cy="130" r="120"/>
+        <circle class="tb-ring-fill" id="tasbih-ring-fill" cx="130" cy="130" r="120"/>
+      </svg>
+      <button class="tasbih-tap" id="tasbih-tap" type="button" aria-label="Tambah hitungan tasbih">
+        <span class="tasbih-num" id="tasbih-num">0</span>
+        <span class="tasbih-of" id="tasbih-of">dari 33</span>
+      </button>
+    </div>
+
+    <p class="tasbih-msg" id="tasbih-msg" role="status" aria-live="polite">Ketuk lingkaran untuk mulai</p>
+
+    <div class="tasbih-chips" id="tasbih-chips">
+      <button class="tasbih-chip" type="button" data-target="33">33</button>
+      <button class="tasbih-chip" type="button" data-target="99">99</button>
+      <button class="tasbih-chip" type="button" data-target="100">100</button>
+      <button class="tasbih-chip" type="button" data-target="custom">Lainnya</button>
+    </div>
+    <div id="tasbih-custom-wrap" hidden>
+      <div class="tasbih-custom">
+        <input id="tasbih-custom-input" type="number" inputmode="numeric" min="1" max="99999" placeholder="Tulis target, mis. 250" />
+        <button id="tasbih-custom-apply" type="button">Terapkan</button>
+      </div>
+      <p class="tasbih-err" id="tasbih-custom-err" hidden>Masukkan angka bulat 1 sampai 99999.</p>
+    </div>
+
+    <div class="tasbih-actions">
+      <button id="tasbih-undo" type="button">− 1</button>
+      <button id="tasbih-reset" type="button">Reset</button>
+      <button id="tasbih-vibrate" type="button" aria-pressed="true">Getar: Aktif</button>
+    </div>
+    <div class="tasbih-confirm" id="tasbih-confirm" hidden>
+      <span>Reset semua hitungan ke 0?</span>
+      <button class="tb-yes" id="tasbih-confirm-yes" type="button">Ya, reset</button>
+      <button id="tasbih-confirm-no" type="button">Batal</button>
     </div>
   </div>
 </section>
@@ -3827,6 +3970,203 @@ async function loadAkunPrivasi(uid) {
     e.target.reset()
   })
 }
+
+
+// ============================================================
+// ===== Tasbih Digital (disimpan di HP via localStorage) =====
+// ============================================================
+const TASBIH_KEY = 'masjidku_tasbih_v1'
+const TB_PRESETS = [33, 99, 100]
+const TB_RING_C = 2 * Math.PI * 120
+const TB_MINI_C = 2 * Math.PI * 18
+const tasbihState = { count: 0, target: 33, rounds: 0, total: 0, vibrate: true, done: false }
+let tasbihCustomOpen = false
+
+const tbEl = {
+  num: document.getElementById('tasbih-num'),
+  of: document.getElementById('tasbih-of'),
+  rounds: document.getElementById('tasbih-rounds'),
+  total: document.getElementById('tasbih-total'),
+  stage: document.getElementById('tasbih-stage'),
+  ring: document.getElementById('tasbih-ring-fill'),
+  tap: document.getElementById('tasbih-tap'),
+  msg: document.getElementById('tasbih-msg'),
+  chips: document.querySelectorAll('#tasbih-chips .tasbih-chip'),
+  customWrap: document.getElementById('tasbih-custom-wrap'),
+  customInput: document.getElementById('tasbih-custom-input'),
+  customErr: document.getElementById('tasbih-custom-err'),
+  vibrate: document.getElementById('tasbih-vibrate'),
+  confirm: document.getElementById('tasbih-confirm'),
+  miniFill: document.getElementById('tasbih-mini-fill'),
+  miniCount: document.getElementById('tasbih-mini-count'),
+  cardSub: document.getElementById('tasbih-card-sub')
+}
+tbEl.ring.style.strokeDasharray = String(TB_RING_C)
+tbEl.miniFill.style.strokeDasharray = String(TB_MINI_C)
+
+function loadTasbih() {
+  try {
+    const raw = localStorage.getItem(TASBIH_KEY)
+    if (!raw) return
+    const s = JSON.parse(raw)
+    const num = (v, d) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : d)
+    tasbihState.target = Math.min(99999, Math.max(1, num(s.target, 33)))
+    tasbihState.count = Math.min(num(s.count, 0), tasbihState.target)
+    tasbihState.rounds = num(s.rounds, 0)
+    tasbihState.total = num(s.total, 0)
+    tasbihState.vibrate = s.vibrate !== false
+    tasbihState.done = !!s.done && tasbihState.count >= tasbihState.target
+  } catch (e) { /* abaikan: pakai nilai awal */ }
+}
+
+function saveTasbih() {
+  try { localStorage.setItem(TASBIH_KEY, JSON.stringify(tasbihState)) } catch (e) { /* abaikan */ }
+}
+
+function tasbihBuzz(pattern) {
+  if (tasbihState.vibrate && navigator.vibrate) {
+    try { navigator.vibrate(pattern) } catch (e) { /* abaikan */ }
+  }
+}
+
+function renderTasbih() {
+  const s = tasbihState
+  const p = Math.min(1, s.count / s.target)
+  tbEl.num.textContent = s.count
+  tbEl.of.textContent = 'dari ' + s.target
+  tbEl.rounds.textContent = s.rounds
+  tbEl.total.textContent = s.total
+  tbEl.ring.style.strokeDashoffset = String(TB_RING_C * (1 - p))
+  tbEl.stage.classList.toggle('done', s.done)
+  tbEl.tap.setAttribute('aria-label', 'Tambah hitungan tasbih, saat ini ' + s.count + ' dari ' + s.target)
+
+  tbEl.msg.classList.toggle('done', s.done)
+  if (s.done) tbEl.msg.textContent = 'Alhamdulillah, target ' + s.target + ' tercapai. Ketuk lagi untuk putaran baru.'
+  else if (s.count === 0 && s.total === 0) tbEl.msg.textContent = 'Ketuk lingkaran untuk mulai'
+  else tbEl.msg.textContent = 'Sisa ' + (s.target - s.count) + ' ketukan lagi'
+
+  const customActive = tasbihCustomOpen || !TB_PRESETS.includes(s.target)
+  tbEl.chips.forEach((chip) => {
+    const t = chip.dataset.target
+    chip.classList.toggle('active', t === 'custom' ? customActive : (!customActive && Number(t) === s.target))
+  })
+  tbEl.customWrap.hidden = !tasbihCustomOpen
+  tbEl.vibrate.textContent = 'Getar: ' + (s.vibrate ? 'Aktif' : 'Mati')
+  tbEl.vibrate.setAttribute('aria-pressed', String(s.vibrate))
+
+  // Kartu mini di Beranda
+  tbEl.miniFill.style.strokeDashoffset = String(TB_MINI_C * (1 - p))
+  tbEl.miniCount.textContent = s.count
+  if (s.count === 0 && s.total === 0) tbEl.cardSub.textContent = 'Target ' + s.target + ' · ketuk untuk mulai'
+  else tbEl.cardSub.textContent = s.count + ' dari ' + s.target + (s.rounds ? ' · ' + s.rounds + ' putaran' : '')
+}
+
+function tasbihBump() {
+  tbEl.num.classList.remove('bump')
+  void tbEl.num.offsetWidth
+  tbEl.num.classList.add('bump')
+}
+
+function tasbihTap() {
+  const s = tasbihState
+  if (s.done) { s.count = 0; s.done = false }
+  s.count += 1
+  s.total += 1
+  let reached = false
+  if (s.count >= s.target) { s.done = true; s.rounds += 1; reached = true }
+  tasbihBuzz(reached ? [60, 50, 120] : 12)
+  saveTasbih()
+  renderTasbih()
+  tasbihBump()
+}
+
+function tasbihUndo() {
+  const s = tasbihState
+  if (s.count <= 0) return
+  if (s.done) { s.done = false; s.rounds = Math.max(0, s.rounds - 1) }
+  s.count -= 1
+  s.total = Math.max(0, s.total - 1)
+  saveTasbih()
+  renderTasbih()
+}
+
+function tasbihSetTarget(n) {
+  const s = tasbihState
+  s.target = n
+  s.done = false
+  if (s.count >= n) s.count = 0
+  saveTasbih()
+  renderTasbih()
+}
+
+// Ketukan: pointerdown agar terasa instan; click hanya untuk keyboard (detail = 0)
+tbEl.tap.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return
+  e.preventDefault()
+  tasbihTap()
+})
+tbEl.tap.addEventListener('click', (e) => { if (e.detail === 0) tasbihTap() })
+tbEl.tap.addEventListener('contextmenu', (e) => e.preventDefault())
+
+tbEl.chips.forEach((chip) => {
+  chip.addEventListener('click', () => {
+    tbEl.customErr.hidden = true
+    if (chip.dataset.target === 'custom') {
+      tasbihCustomOpen = true
+      tbEl.customInput.value = TB_PRESETS.includes(tasbihState.target) ? '' : String(tasbihState.target)
+      renderTasbih()
+      tbEl.customInput.focus()
+      return
+    }
+    tasbihCustomOpen = false
+    tasbihSetTarget(Number(chip.dataset.target))
+  })
+})
+
+function applyTasbihCustom() {
+  const raw = tbEl.customInput.value.trim()
+  const n = Number(raw)
+  if (!/^\d+$/.test(raw) || !Number.isInteger(n) || n < 1 || n > 99999) {
+    tbEl.customErr.hidden = false
+    return
+  }
+  tbEl.customErr.hidden = true
+  tasbihCustomOpen = false
+  tbEl.customInput.blur()
+  tasbihSetTarget(n)
+}
+document.getElementById('tasbih-custom-apply').addEventListener('click', applyTasbihCustom)
+tbEl.customInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') applyTasbihCustom() })
+
+document.getElementById('tasbih-undo').addEventListener('click', tasbihUndo)
+tbEl.vibrate.addEventListener('click', () => {
+  tasbihState.vibrate = !tasbihState.vibrate
+  saveTasbih()
+  renderTasbih()
+  tasbihBuzz(30)
+})
+document.getElementById('tasbih-reset').addEventListener('click', () => { tbEl.confirm.hidden = false })
+document.getElementById('tasbih-confirm-no').addEventListener('click', () => { tbEl.confirm.hidden = true })
+document.getElementById('tasbih-confirm-yes').addEventListener('click', () => {
+  const s = tasbihState
+  s.count = 0; s.rounds = 0; s.total = 0; s.done = false
+  tbEl.confirm.hidden = true
+  saveTasbih()
+  renderTasbih()
+})
+
+document.getElementById('btn-open-tasbih').addEventListener('click', () => {
+  showScreen('tasbih')
+  renderTasbih()
+  window.scrollTo(0, 0)
+})
+document.getElementById('tasbih-back').addEventListener('click', () => {
+  tbEl.confirm.hidden = true
+  showScreen('app')
+})
+
+loadTasbih()
+renderTasbih()
 
 })
 </script>
