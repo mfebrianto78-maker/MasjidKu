@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="manifest" href="manifest.json" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
 <link rel="preconnect" href="https://kxoygpnapchpnbwvsmpg.supabase.co" />
 <link rel="preconnect" href="https://api.aladhan.com" />
 <link rel="preconnect" href="https://equran.id" />
@@ -702,6 +702,46 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
 .adzan-chip.active{background:var(--brand);color:#fff;border-color:var(--brand);}
 .adzan-status{font-size:12px;line-height:1.5;margin-top:10px;}
 .adzan-tip{font-size:12px;line-height:1.5;margin-top:8px;}
+
+/* ---- Asmaul Husna ---- */
+.asma-card{
+  width:100%;margin-top:16px;border:1px solid rgba(15,92,63,0.14);border-radius:22px;padding:16px 18px 20px;
+  text-align:center;cursor:pointer;font-family:inherit;color:var(--brand-dark);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:radial-gradient(circle at 50% 0%,#FFFFFF 0%,var(--brand-light) 100%);
+  box-shadow:0 6px 16px rgba(15,92,63,0.10);-webkit-tap-highlight-color:transparent;
+}
+.asma-card:active{transform:scale(0.985);}
+.asma-card-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.asma-card-top small{font-size:11px;font-weight:700;letter-spacing:0.04em;color:rgba(15,92,63,0.7);text-transform:uppercase;text-align:left;}
+.asma-card-top i{font-style:normal;font-size:13px;font-weight:800;color:#fff;background:var(--brand);padding:8px 14px;border-radius:999px;white-space:nowrap;}
+.asma-card-ar{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:48px;line-height:1.7;color:var(--brand-dark);direction:rtl;margin-top:6px;}
+.asma-card b{font-size:20px;font-weight:800;color:var(--brand-dark);}
+.asma-card-arti{font-size:15px;color:rgba(27,36,32,0.75);margin-top:2px;}
+
+.asma-shell{padding:40px 20px 28px;}
+.asma-search{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 8px;}
+.asma-search input{
+  width:100%;border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:16px;
+  font-family:inherit;background:#fff;outline:none;margin:0;
+}
+.asma-search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,92,63,0.12);}
+.asma-count{font-size:13px;margin:4px 0 12px;}
+.asma-item{
+  display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:#fff;
+  border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px;
+  box-shadow:0 2px 8px rgba(15,92,63,0.05);
+}
+.asma-item.is-today{border-color:var(--gold);box-shadow:0 4px 14px rgba(212,169,74,0.22);}
+.asma-no{
+  width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;display:flex;
+  align-items:center;justify-content:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;
+}
+.asma-ar{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:38px;line-height:1.7;text-align:right;direction:rtl;color:var(--brand-dark);}
+.asma-latin{display:block;font-size:18px;font-weight:800;color:var(--brand-dark);}
+.asma-arti{display:block;font-size:15px;color:rgba(27,36,32,0.75);margin-top:2px;line-height:1.45;}
+.asma-today-tag{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;color:var(--brand-dark);background:var(--gold);padding:4px 10px;border-radius:999px;}
+.asma-empty{text-align:center;padding:36px 0;}
 </style>
 </head>
 <body>
@@ -802,6 +842,13 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
           <small id="tasbih-card-sub">Target 33 · ketuk untuk mulai</small>
         </span>
         <span class="tasbih-card-cta">Mulai</span>
+      </button>
+
+      <button class="asma-card" id="btn-open-asma" type="button" aria-label="Buka daftar Asmaul Husna">
+        <span class="asma-card-top"><small>Asmaul Husna · Nama hari ini</small><i>99 Nama ›</i></span>
+        <span class="asma-card-ar" id="asma-today-ar" lang="ar"></span>
+        <b id="asma-today-latin"></b>
+        <span class="asma-card-arti" id="asma-today-arti"></span>
       </button>
 
       <div class="quote-card">
@@ -1406,6 +1453,19 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
       <button class="back-btn" id="ceramah-player-back">‹ Kembali</button>
       <div id="ceramah-player-content"></div>
     </div>
+  </div>
+</section>
+
+<section id="screen-asma" class="screen">
+  <div class="app-shell asma-shell">
+    <button class="back-btn" id="asma-back" type="button">‹ Kembali</button>
+    <h1 class="page-title">Asmaul Husna</h1>
+    <p class="muted">99 nama Allah yang indah</p>
+    <div class="asma-search">
+      <input id="asma-search" type="search" placeholder="Cari nama atau arti..." autocomplete="off" aria-label="Cari Asmaul Husna" />
+    </div>
+    <p class="muted asma-count" id="asma-count">99 nama</p>
+    <div id="asma-list"></div>
   </div>
 </section>
 
@@ -4524,6 +4584,181 @@ if (adzanIsNative && adzanState.enabled) {
     }
   })
 }
+
+
+// ============================================================
+// ===== Asmaul Husna (data tersimpan di dalam aplikasi) ======
+// ============================================================
+const ASMAUL_HUSNA = [
+  ['الرَّحْمَنُ', 'Ar-Rahman', 'Maha Pengasih'],
+  ['الرَّحِيمُ', 'Ar-Rahim', 'Maha Penyayang'],
+  ['الْمَلِكُ', 'Al-Malik', 'Maha Merajai'],
+  ['الْقُدُّوسُ', 'Al-Quddus', 'Maha Suci'],
+  ['السَّلَامُ', 'As-Salam', 'Maha Memberi Kesejahteraan'],
+  ['الْمُؤْمِنُ', "Al-Mu'min", 'Maha Memberi Keamanan'],
+  ['الْمُهَيْمِنُ', 'Al-Muhaimin', 'Maha Mengatur'],
+  ['الْعَزِيزُ', "Al-'Aziz", 'Maha Perkasa'],
+  ['الْجَبَّارُ', 'Al-Jabbar', 'Maha Kuasa'],
+  ['الْمُتَكَبِّرُ', 'Al-Mutakabbir', 'Maha Megah, Memiliki Kebesaran'],
+  ['الْخَالِقُ', 'Al-Khaliq', 'Maha Pencipta'],
+  ['الْبَارِئُ', "Al-Bari'", 'Maha Mengadakan'],
+  ['الْمُصَوِّرُ', 'Al-Mushawwir', 'Maha Membentuk Rupa'],
+  ['الْغَفَّارُ', 'Al-Ghaffar', 'Maha Pengampun'],
+  ['الْقَهَّارُ', 'Al-Qahhar', 'Maha Menundukkan'],
+  ['الْوَهَّابُ', 'Al-Wahhab', 'Maha Pemberi Karunia'],
+  ['الرَّزَّاقُ', 'Ar-Razzaq', 'Maha Pemberi Rezeki'],
+  ['الْفَتَّاحُ', 'Al-Fattah', 'Maha Pembuka Rahmat'],
+  ['الْعَلِيمُ', "Al-'Alim", 'Maha Mengetahui'],
+  ['الْقَابِضُ', 'Al-Qabidh', 'Maha Menyempitkan'],
+  ['الْبَاسِطُ', 'Al-Basith', 'Maha Melapangkan'],
+  ['الْخَافِضُ', 'Al-Khafidh', 'Maha Merendahkan'],
+  ['الرَّافِعُ', "Ar-Rafi'", 'Maha Meninggikan'],
+  ['الْمُعِزُّ', "Al-Mu'izz", 'Maha Memuliakan'],
+  ['الْمُذِلُّ', 'Al-Mudzill', 'Maha Menghinakan'],
+  ['السَّمِيعُ', "As-Sami'", 'Maha Mendengar'],
+  ['الْبَصِيرُ', 'Al-Bashir', 'Maha Melihat'],
+  ['الْحَكَمُ', 'Al-Hakam', 'Maha Menetapkan'],
+  ['الْعَدْلُ', "Al-'Adl", 'Maha Adil'],
+  ['اللَّطِيفُ', 'Al-Lathif', 'Maha Lembut'],
+  ['الْخَبِيرُ', 'Al-Khabir', 'Maha Mengetahui Rahasia'],
+  ['الْحَلِيمُ', 'Al-Halim', 'Maha Penyantun'],
+  ['الْعَظِيمُ', "Al-'Azhim", 'Maha Agung'],
+  ['الْغَفُورُ', 'Al-Ghafur', 'Maha Pengampun'],
+  ['الشَّكُورُ', 'Asy-Syakur', 'Maha Mensyukuri, Pembalas Budi'],
+  ['الْعَلِيُّ', "Al-'Aliy", 'Maha Tinggi'],
+  ['الْكَبِيرُ', 'Al-Kabir', 'Maha Besar'],
+  ['الْحَفِيظُ', 'Al-Hafizh', 'Maha Memelihara'],
+  ['الْمُقِيتُ', 'Al-Muqit', 'Maha Pemberi Kecukupan'],
+  ['الْحَسِيبُ', 'Al-Hasib', 'Maha Membuat Perhitungan'],
+  ['الْجَلِيلُ', 'Al-Jalil', 'Maha Luhur'],
+  ['الْكَرِيمُ', 'Al-Karim', 'Maha Pemurah'],
+  ['الرَّقِيبُ', 'Ar-Raqib', 'Maha Mengawasi'],
+  ['الْمُجِيبُ', 'Al-Mujib', 'Maha Mengabulkan'],
+  ['الْوَاسِعُ', "Al-Wasi'", 'Maha Luas'],
+  ['الْحَكِيمُ', 'Al-Hakim', 'Maha Bijaksana'],
+  ['الْوَدُودُ', 'Al-Wadud', 'Maha Mengasihi'],
+  ['الْمَجِيدُ', 'Al-Majid', 'Maha Mulia'],
+  ['الْبَاعِثُ', "Al-Ba'its", 'Maha Membangkitkan'],
+  ['الشَّهِيدُ', 'Asy-Syahid', 'Maha Menyaksikan'],
+  ['الْحَقُّ', 'Al-Haqq', 'Maha Benar'],
+  ['الْوَكِيلُ', 'Al-Wakil', 'Maha Memelihara Urusan'],
+  ['الْقَوِيُّ', 'Al-Qawiyy', 'Maha Kuat'],
+  ['الْمَتِينُ', 'Al-Matin', 'Maha Kokoh'],
+  ['الْوَلِيُّ', 'Al-Waliyy', 'Maha Melindungi'],
+  ['الْحَمِيدُ', 'Al-Hamid', 'Maha Terpuji'],
+  ['الْمُحْصِي', 'Al-Muhshi', 'Maha Menghitung'],
+  ['الْمُبْدِئُ', "Al-Mubdi'", 'Maha Memulai'],
+  ['الْمُعِيدُ', "Al-Mu'id", 'Maha Mengembalikan'],
+  ['الْمُحْيِي', 'Al-Muhyi', 'Maha Menghidupkan'],
+  ['الْمُمِيتُ', 'Al-Mumit', 'Maha Mematikan'],
+  ['الْحَيُّ', 'Al-Hayy', 'Maha Hidup'],
+  ['الْقَيُّومُ', 'Al-Qayyum', 'Maha Berdiri Sendiri dan Mengurus Makhluk-Nya'],
+  ['الْوَاجِدُ', 'Al-Wajid', 'Maha Menemukan'],
+  ['الْمَاجِدُ', 'Al-Majid', 'Maha Luhur'],
+  ['الْوَاحِدُ', 'Al-Wahid', 'Maha Esa'],
+  ['الْأَحَدُ', 'Al-Ahad', 'Maha Tunggal'],
+  ['الصَّمَدُ', 'Ash-Shamad', 'Maha Dibutuhkan, Tempat Bergantung'],
+  ['الْقَادِرُ', 'Al-Qadir', 'Maha Kuasa'],
+  ['الْمُقْتَدِرُ', 'Al-Muqtadir', 'Maha Berkuasa'],
+  ['الْمُقَدِّمُ', 'Al-Muqaddim', 'Maha Mendahulukan'],
+  ['الْمُؤَخِّرُ', "Al-Mu'akhkhir", 'Maha Mengakhirkan'],
+  ['الْأَوَّلُ', 'Al-Awwal', 'Maha Awal'],
+  ['الْآخِرُ', 'Al-Akhir', 'Maha Akhir'],
+  ['الظَّاهِرُ', 'Azh-Zhahir', 'Maha Nyata'],
+  ['الْبَاطِنُ', 'Al-Bathin', 'Maha Tersembunyi'],
+  ['الْوَالِي', 'Al-Wali', 'Maha Memerintah'],
+  ['الْمُتَعَالِي', "Al-Muta'ali", 'Maha Tinggi'],
+  ['الْبَرُّ', 'Al-Barr', 'Maha Dermawan'],
+  ['التَّوَّابُ', 'At-Tawwab', 'Maha Penerima Taubat'],
+  ['الْمُنْتَقِمُ', 'Al-Muntaqim', 'Maha Pemberi Balasan'],
+  ['الْعَفُوُّ', "Al-'Afuww", 'Maha Pemaaf'],
+  ['الرَّءُوفُ', "Ar-Ra'uf", 'Maha Pengasih dan Santun'],
+  ['مَالِكُ الْمُلْكِ', 'Malikul Mulk', 'Penguasa Segala Kerajaan'],
+  ['ذُو الْجَلَالِ وَالْإِكْرَامِ', 'Dzul Jalali wal Ikram', 'Pemilik Kebesaran dan Kemuliaan'],
+  ['الْمُقْسِطُ', 'Al-Muqsith', 'Maha Adil'],
+  ['الْجَامِعُ', "Al-Jami'", 'Maha Mengumpulkan'],
+  ['الْغَنِيُّ', 'Al-Ghaniyy', 'Maha Kaya'],
+  ['الْمُغْنِي', 'Al-Mughni', 'Maha Memberi Kekayaan'],
+  ['الْمَانِعُ', "Al-Mani'", 'Maha Mencegah'],
+  ['الضَّارُّ', 'Adh-Dharr', 'Maha Memberi Mudarat'],
+  ['النَّافِعُ', "An-Nafi'", 'Maha Memberi Manfaat'],
+  ['النُّورُ', 'An-Nur', 'Maha Bercahaya'],
+  ['الْهَادِي', 'Al-Hadi', 'Maha Pemberi Petunjuk'],
+  ['الْبَدِيعُ', "Al-Badi'", 'Maha Pencipta Tanpa Contoh'],
+  ['الْبَاقِي', 'Al-Baqi', 'Maha Kekal'],
+  ['الْوَارِثُ', 'Al-Warits', 'Maha Pewaris'],
+  ['الرَّشِيدُ', 'Ar-Rasyid', 'Maha Pandai, Pemberi Petunjuk Lurus'],
+  ['الصَّبُورُ', 'Ash-Shabur', 'Maha Sabar']
+]
+
+const asmaEl = {
+  list: document.getElementById('asma-list'),
+  search: document.getElementById('asma-search'),
+  count: document.getElementById('asma-count'),
+  todayAr: document.getElementById('asma-today-ar'),
+  todayLatin: document.getElementById('asma-today-latin'),
+  todayArti: document.getElementById('asma-today-arti')
+}
+
+function asmaNorm(s) {
+  return String(s).toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[’'`´ʻʼ.\-\s]/g, '')
+    .replace(/dz|dh|zh/g, 'z')
+    .replace(/sy|sh/g, 's')
+}
+const ASMA_INDEX = ASMAUL_HUSNA.map((n, i) => ({
+  no: i + 1, ar: n[0], latin: n[1], arti: n[2],
+  hay: [asmaNorm(n[0]), asmaNorm(n[1]), asmaNorm(n[2])].join('|')
+}))
+
+function asmaTodayIndex() {
+  const d = new Date()
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) % ASMA_INDEX.length
+}
+
+function renderAsmaToday() {
+  const t = ASMA_INDEX[asmaTodayIndex()]
+  asmaEl.todayAr.textContent = t.ar
+  asmaEl.todayLatin.textContent = t.latin
+  asmaEl.todayArti.textContent = t.arti
+}
+
+function renderAsmaList(query) {
+  const q = asmaNorm(query || '')
+  const todayNo = asmaTodayIndex() + 1
+  const items = q
+    ? ASMA_INDEX.filter((n) => (/^\d+$/.test(q) ? String(n.no) === q : n.hay.includes(q)))
+    : ASMA_INDEX
+  asmaEl.count.textContent = q ? items.length + ' nama ditemukan' : ASMA_INDEX.length + ' nama'
+  if (!items.length) {
+    asmaEl.list.innerHTML = '<div class="empty-state asma-empty">Nama tidak ditemukan. Coba kata lain.</div>'
+    return
+  }
+  asmaEl.list.innerHTML = items.map((n) => `
+    <article class="asma-item ${n.no === todayNo ? 'is-today' : ''}">
+      <div class="asma-no">${n.no}</div>
+      <div>
+        <div class="asma-ar" lang="ar">${n.ar}</div>
+        <b class="asma-latin">${n.latin}</b>
+        <span class="asma-arti">${n.arti}</span>
+        ${n.no === todayNo ? '<span class="asma-today-tag">Nama hari ini</span>' : ''}
+      </div>
+    </article>`).join('')
+}
+
+document.getElementById('btn-open-asma').addEventListener('click', () => {
+  asmaEl.search.value = ''
+  renderAsmaList('')
+  showScreen('asma')
+  window.scrollTo(0, 0)
+})
+document.getElementById('asma-back').addEventListener('click', () => showScreen('app'))
+asmaEl.search.addEventListener('input', () => renderAsmaList(asmaEl.search.value))
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') renderAsmaToday()
+})
+renderAsmaToday()
 
 })
 </script>
