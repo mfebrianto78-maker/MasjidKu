@@ -677,6 +677,30 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
 .tasbih-confirm{display:flex;align-items:center;gap:8px;margin-top:10px;background:rgba(0,0,0,0.18);border-radius:14px;padding:10px;}
 .tasbih-confirm span{flex:2;font-size:12px;color:rgba(255,255,255,0.85);padding-left:4px;}
 .tasbih-confirm .tb-yes{background:#fff;color:var(--brand-dark);}
+
+/* ---- Adzan Otomatis ---- */
+.adzan-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.adzan-row span{display:flex;flex-direction:column;font-size:14px;}
+.adzan-row small{font-size:11px;color:rgba(27,36,32,0.55);margin-top:2px;}
+.adzan-switch{
+  -webkit-appearance:none;appearance:none;width:46px;height:26px;border-radius:999px;background:#CBD5D0;
+  position:relative;flex-shrink:0;transition:background .2s;cursor:pointer;margin:0;border:none;outline:none;
+}
+.adzan-switch::after{
+  content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;
+  transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,0.25);
+}
+.adzan-switch:checked{background:var(--brand);}
+.adzan-switch:checked::after{transform:translateX(20px);}
+.adzan-voice{margin-top:14px;font-size:13px;font-weight:600;}
+.adzan-chips{display:flex;gap:8px;margin-top:8px;}
+.adzan-chip{
+  flex:1;border:1px solid var(--border);background:#fff;color:var(--brand-dark);border-radius:12px;
+  padding:11px 6px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;
+}
+.adzan-chip.active{background:var(--brand);color:#fff;border-color:var(--brand);}
+.adzan-status{font-size:12px;line-height:1.5;margin-top:10px;}
+.adzan-tip{font-size:12px;line-height:1.5;margin-top:8px;}
 </style>
 </head>
 <body>
@@ -1141,6 +1165,32 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
       </div>
       <div class="waktu-full-grid" id="waktu-full-grid">
         <div class="empty-state">Memuat jadwal...</div>
+      </div>
+    </div>
+
+    <div class="detail-section" id="adzan-section">
+      <h3>Adzan Otomatis</h3>
+      <p class="muted" id="adzan-web-note" hidden>Adzan otomatis saat waktu sholat tiba tersedia di aplikasi Android MasjidKu (APK).</p>
+      <div id="adzan-native" hidden>
+        <label class="adzan-row">
+          <span><b>Aktifkan adzan otomatis</b><small>Berbunyi tepat waktu, juga saat aplikasi ditutup</small></span>
+          <input type="checkbox" id="adzan-master" class="adzan-switch" />
+        </label>
+        <div id="adzan-options" hidden>
+          <label class="adzan-row"><span><b>Subuh</b></span><input type="checkbox" class="adzan-switch" data-adzan-prayer="Subuh" /></label>
+          <label class="adzan-row"><span><b>Dzuhur</b></span><input type="checkbox" class="adzan-switch" data-adzan-prayer="Dzuhur" /></label>
+          <label class="adzan-row"><span><b>Ashar</b></span><input type="checkbox" class="adzan-switch" data-adzan-prayer="Ashar" /></label>
+          <label class="adzan-row"><span><b>Maghrib</b></span><input type="checkbox" class="adzan-switch" data-adzan-prayer="Maghrib" /></label>
+          <label class="adzan-row"><span><b>Isya</b></span><input type="checkbox" class="adzan-switch" data-adzan-prayer="Isya" /></label>
+          <div class="adzan-voice">Suara adzan</div>
+          <div class="adzan-chips" id="adzan-voices">
+            <button class="adzan-chip" type="button" data-voice="adnan">Adnan Harun</button>
+            <button class="adzan-chip" type="button" data-voice="salim">Salim Bahanan</button>
+          </div>
+          <button class="btn-secondary" id="adzan-test" type="button" style="margin-top:14px;">Tes adzan (5 detik lagi)</button>
+          <p class="muted adzan-status" id="adzan-status"></p>
+          <p class="muted adzan-tip">Agar adzan tidak terlewat: buka Pengaturan HP, pilih Aplikasi, MasjidKu, Baterai, lalu pilih Tanpa pembatasan. Pastikan juga volume notifikasi tidak dalam keadaan mati.</p>
+        </div>
       </div>
     </div>
 
@@ -4224,6 +4274,255 @@ document.getElementById('tasbih-back').addEventListener('click', () => {
 
 loadTasbih()
 renderTasbih()
+
+
+// ============================================================
+// ===== Adzan Otomatis (khusus aplikasi Android / APK) =======
+// ============================================================
+const ADZAN_KEY = 'masjidku_adzan_v1'
+const ADZAN_DAYS = 30
+const ADZAN_VOICES = {
+  adnan: { label: 'Adnan Harun', file: 'adzan_adnan.mp3' },
+  salim: { label: 'Salim Bahanan', file: 'adzan_salim.mp3' }
+}
+const adzanState = {
+  enabled: false,
+  voice: 'adnan',
+  prayers: { Subuh: true, Dzuhur: true, Ashar: true, Maghrib: true, Isya: true },
+  lastScheduled: 0
+}
+const adzanIsNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+
+const adzanEl = {
+  webNote: document.getElementById('adzan-web-note'),
+  native: document.getElementById('adzan-native'),
+  master: document.getElementById('adzan-master'),
+  options: document.getElementById('adzan-options'),
+  prayerBoxes: document.querySelectorAll('[data-adzan-prayer]'),
+  voiceBtns: document.querySelectorAll('#adzan-voices .adzan-chip'),
+  test: document.getElementById('adzan-test'),
+  status: document.getElementById('adzan-status')
+}
+
+function adzanPlugin() {
+  const C = window.Capacitor
+  if (!C) return null
+  if (C.Plugins && C.Plugins.LocalNotifications) return C.Plugins.LocalNotifications
+  return typeof C.registerPlugin === 'function' ? C.registerPlugin('LocalNotifications') : null
+}
+
+function loadAdzan() {
+  try {
+    const raw = localStorage.getItem(ADZAN_KEY)
+    if (!raw) return
+    const s = JSON.parse(raw)
+    adzanState.enabled = !!s.enabled
+    if (ADZAN_VOICES[s.voice]) adzanState.voice = s.voice
+    if (s.prayers && typeof s.prayers === 'object') {
+      Object.keys(adzanState.prayers).forEach((k) => {
+        if (typeof s.prayers[k] === 'boolean') adzanState.prayers[k] = s.prayers[k]
+      })
+    }
+    adzanState.lastScheduled = Number.isFinite(s.lastScheduled) ? s.lastScheduled : 0
+  } catch (e) { /* abaikan */ }
+}
+function saveAdzan() {
+  try { localStorage.setItem(ADZAN_KEY, JSON.stringify(adzanState)) } catch (e) { /* abaikan */ }
+}
+function adzanSetStatus(text) {
+  if (adzanEl.status) adzanEl.status.textContent = text || ''
+}
+function adzanChannelId() { return 'adzan_' + adzanState.voice + '_v1' }
+
+function renderAdzan() {
+  if (!adzanEl.native) return
+  adzanEl.webNote.hidden = adzanIsNative
+  adzanEl.native.hidden = !adzanIsNative
+  if (!adzanIsNative) return
+  adzanEl.master.checked = adzanState.enabled
+  adzanEl.options.hidden = !adzanState.enabled
+  adzanEl.prayerBoxes.forEach((box) => { box.checked = !!adzanState.prayers[box.dataset.adzanPrayer] })
+  adzanEl.voiceBtns.forEach((b) => b.classList.toggle('active', b.dataset.voice === adzanState.voice))
+}
+
+async function adzanEnsurePermission(LN) {
+  let p = await LN.checkPermissions()
+  if (p.display !== 'granted') p = await LN.requestPermissions()
+  if (p.display !== 'granted') return false
+  try {
+    const ex = await LN.checkExactNotificationSetting()
+    if (ex && ex.exact_alarm === 'denied') await LN.changeExactNotificationSetting()
+  } catch (e) { /* abaikan */ }
+  return true
+}
+
+async function adzanEnsureChannels(LN) {
+  for (const key of Object.keys(ADZAN_VOICES)) {
+    await LN.createChannel({
+      id: 'adzan_' + key + '_v1',
+      name: 'Adzan ' + ADZAN_VOICES[key].label,
+      description: 'Suara adzan saat waktu sholat tiba',
+      sound: ADZAN_VOICES[key].file,
+      importance: 5,
+      visibility: 1,
+      vibration: true
+    })
+  }
+}
+
+async function adzanCancelAll(LN) {
+  try {
+    const pending = await LN.getPending()
+    if (pending && pending.notifications && pending.notifications.length) {
+      await LN.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) })
+    }
+  } catch (e) { /* abaikan */ }
+}
+
+function adzanParseTime(str) {
+  const m = /(\d{1,2}):(\d{2})/.exec(str || '')
+  return m ? [Number(m[1]), Number(m[2])] : null
+}
+
+async function adzanBuildList() {
+  const coords = await resolveWaktuCoords()
+  const now = new Date()
+  const end = new Date(now.getTime() + ADZAN_DAYS * 86400000)
+  const months = [[now.getFullYear(), now.getMonth() + 1]]
+  if (end.getMonth() !== now.getMonth()) months.push([end.getFullYear(), end.getMonth() + 1])
+
+  const list = []
+  for (const [y, mo] of months) {
+    const res = await fetch(`${ALADHAN_API}/calendar/${y}/${mo}?latitude=${coords.lat}&longitude=${coords.lng}&method=20`)
+    const json = await res.json()
+    for (const d of (json.data || [])) {
+      const [dd, mm, yy] = d.date.gregorian.date.split('-').map(Number)
+      PRAYER_ORDER.forEach(([label, key], idx) => {
+        if (!adzanState.prayers[label]) return
+        const hm = adzanParseTime(d.timings[key])
+        if (!hm) return
+        const at = new Date(yy, mm - 1, dd, hm[0], hm[1], 0, 0)
+        if (at > now && at < end) {
+          list.push({ label, at, hm, id: ((yy % 100) * 10000 + mm * 100 + dd) * 10 + (idx + 1) })
+        }
+      })
+    }
+  }
+  list.sort((a, b) => a.at - b.at)
+  return list
+}
+
+async function adzanSchedule() {
+  const LN = adzanPlugin()
+  if (!LN) { adzanSetStatus('Fitur ini hanya tersedia di aplikasi Android MasjidKu.'); return false }
+  try {
+    if (!adzanState.enabled) {
+      await adzanCancelAll(LN)
+      adzanSetStatus('')
+      return true
+    }
+    const granted = await adzanEnsurePermission(LN)
+    if (!granted) {
+      adzanState.enabled = false
+      saveAdzan()
+      renderAdzan()
+      adzanSetStatus('Izin notifikasi ditolak. Aktifkan izin notifikasi untuk MasjidKu di Pengaturan HP, lalu coba lagi.')
+      return false
+    }
+    adzanSetStatus('Menyiapkan jadwal adzan...')
+    await adzanEnsureChannels(LN)
+    const list = await adzanBuildList()
+    const voice = ADZAN_VOICES[adzanState.voice]
+    await adzanCancelAll(LN)
+    for (let i = 0; i < list.length; i += 50) {
+      const chunk = list.slice(i, i + 50).map((n) => ({
+        id: n.id,
+        title: 'Waktu ' + n.label + ' telah tiba',
+        body: 'Saatnya sholat ' + n.label + ' (' + pad2(n.hm[0]) + ':' + pad2(n.hm[1]) + '). Adzan ' + voice.label + '.',
+        channelId: adzanChannelId(),
+        sound: voice.file,
+        autoCancel: true,
+        schedule: { at: n.at, allowWhileIdle: true }
+      }))
+      await LN.schedule({ notifications: chunk })
+    }
+    adzanState.lastScheduled = Date.now()
+    saveAdzan()
+    if (list.length) {
+      const nx = list[0]
+      adzanSetStatus('Terjadwal ' + list.length + ' adzan untuk ' + ADZAN_DAYS + ' hari ke depan. Berikutnya: ' + nx.label + ' pukul ' + pad2(nx.hm[0]) + ':' + pad2(nx.hm[1]) + '.')
+    } else {
+      adzanSetStatus('Belum ada adzan yang terjadwal. Pilih minimal satu waktu sholat.')
+    }
+    return true
+  } catch (e) {
+    adzanSetStatus('Gagal menyiapkan jadwal adzan. Periksa koneksi internet lalu coba lagi.')
+    return false
+  }
+}
+
+async function adzanTest() {
+  const LN = adzanPlugin()
+  if (!LN) return
+  try {
+    const granted = await adzanEnsurePermission(LN)
+    if (!granted) { adzanSetStatus('Izin notifikasi ditolak. Aktifkan di Pengaturan HP.'); return }
+    await adzanEnsureChannels(LN)
+    const voice = ADZAN_VOICES[adzanState.voice]
+    await LN.schedule({
+      notifications: [{
+        id: 999,
+        title: 'Tes adzan MasjidKu',
+        body: 'Contoh suara adzan ' + voice.label + '.',
+        channelId: adzanChannelId(),
+        sound: voice.file,
+        autoCancel: true,
+        schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }
+      }]
+    })
+    adzanSetStatus('Tes akan berbunyi 5 detik lagi. Anda boleh mengunci layar atau menutup aplikasi untuk mencobanya.')
+  } catch (e) {
+    adzanSetStatus('Tes adzan gagal dijalankan.')
+  }
+}
+
+if (adzanEl.native) {
+  adzanEl.master.addEventListener('change', async () => {
+    adzanState.enabled = adzanEl.master.checked
+    saveAdzan()
+    renderAdzan()
+    await adzanSchedule()
+  })
+  adzanEl.prayerBoxes.forEach((box) => {
+    box.addEventListener('change', async () => {
+      adzanState.prayers[box.dataset.adzanPrayer] = box.checked
+      saveAdzan()
+      await adzanSchedule()
+    })
+  })
+  adzanEl.voiceBtns.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      adzanState.voice = btn.dataset.voice
+      saveAdzan()
+      renderAdzan()
+      await adzanSchedule()
+    })
+  })
+  adzanEl.test.addEventListener('click', adzanTest)
+}
+
+loadAdzan()
+renderAdzan()
+
+// Jadwal diperbarui otomatis saat aplikasi dibuka (dan tiap kembali ke aplikasi bila sudah lewat 6 jam)
+if (adzanIsNative && adzanState.enabled) {
+  setTimeout(() => { adzanSchedule() }, 4000)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && adzanState.enabled && Date.now() - adzanState.lastScheduled > 6 * 3600 * 1000) {
+      adzanSchedule()
+    }
+  })
+}
 
 })
 </script>
