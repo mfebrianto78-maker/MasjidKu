@@ -668,7 +668,7 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
   padding:0 18px;font-size:13px;font-family:inherit;cursor:pointer;
 }
 .tasbih-err{font-size:12px;color:#FECACA;margin:6px 0 0;}
-.tasbih-actions{display:flex;gap:8px;margin-top:16px;}
+.tasbih-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;}
 .tasbih-actions button,.tasbih-confirm button{
   flex:1;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:#fff;
   padding:13px 8px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;
@@ -1399,6 +1399,7 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
     <div class="tasbih-actions">
       <button id="tasbih-undo" type="button">− 1</button>
       <button id="tasbih-reset" type="button">Reset</button>
+      <button id="tasbih-sound" type="button" aria-pressed="true">Suara: Aktif</button>
       <button id="tasbih-vibrate" type="button" aria-pressed="true">Getar: Aktif</button>
     </div>
     <div class="tasbih-confirm" id="tasbih-confirm" hidden>
@@ -3979,7 +3980,7 @@ const TASBIH_KEY = 'masjidku_tasbih_v1'
 const TB_PRESETS = [33, 99, 100]
 const TB_RING_C = 2 * Math.PI * 120
 const TB_MINI_C = 2 * Math.PI * 18
-const tasbihState = { count: 0, target: 33, rounds: 0, total: 0, vibrate: true, done: false }
+const tasbihState = { count: 0, target: 33, rounds: 0, total: 0, vibrate: true, sound: true, done: false }
 let tasbihCustomOpen = false
 
 const tbEl = {
@@ -3996,6 +3997,7 @@ const tbEl = {
   customInput: document.getElementById('tasbih-custom-input'),
   customErr: document.getElementById('tasbih-custom-err'),
   vibrate: document.getElementById('tasbih-vibrate'),
+  sound: document.getElementById('tasbih-sound'),
   confirm: document.getElementById('tasbih-confirm'),
   miniFill: document.getElementById('tasbih-mini-fill'),
   miniCount: document.getElementById('tasbih-mini-count'),
@@ -4015,6 +4017,7 @@ function loadTasbih() {
     tasbihState.rounds = num(s.rounds, 0)
     tasbihState.total = num(s.total, 0)
     tasbihState.vibrate = s.vibrate !== false
+    tasbihState.sound = s.sound !== false
     tasbihState.done = !!s.done && tasbihState.count >= tasbihState.target
   } catch (e) { /* abaikan: pakai nilai awal */ }
 }
@@ -4026,6 +4029,47 @@ function saveTasbih() {
 function tasbihBuzz(pattern) {
   if (tasbihState.vibrate && navigator.vibrate) {
     try { navigator.vibrate(pattern) } catch (e) { /* abaikan */ }
+  }
+}
+
+// ----- Suara: nada dibuat langsung oleh HP (Web Audio), tanpa file audio -----
+let tbAudio = null
+function tbGetAudio() {
+  if (!tbAudio) {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return null
+    try { tbAudio = new AC() } catch (e) { return null }
+  }
+  if (tbAudio.state === 'suspended') tbAudio.resume().catch(() => {})
+  return tbAudio
+}
+function tbTone(ctx, freq, start, dur, vol) {
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(freq, start)
+  gain.gain.setValueAtTime(0.0001, start)
+  gain.gain.exponentialRampToValueAtTime(vol, start + 0.01)
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur)
+  osc.connect(gain)
+  gain.connect(ctx.destination)
+  osc.start(start)
+  osc.stop(start + dur + 0.02)
+}
+function tasbihPlay(kind) {
+  if (!tasbihState.sound) return
+  const ctx = tbGetAudio()
+  if (!ctx) return
+  const t = ctx.currentTime
+  if (kind === 'done') {
+    // target tercapai: tiga nada naik, lebih panjang
+    tbTone(ctx, 880, t, 0.35, 0.35)
+    tbTone(ctx, 1108.7, t + 0.16, 0.35, 0.35)
+    tbTone(ctx, 1318.5, t + 0.32, 0.8, 0.35)
+  } else {
+    // tiap ketukan: "ting" pendek seperti lonceng kecil
+    tbTone(ctx, 1568, t, 0.22, 0.3)
+    tbTone(ctx, 3136, t, 0.12, 0.06)
   }
 }
 
@@ -4053,6 +4097,8 @@ function renderTasbih() {
   tbEl.customWrap.hidden = !tasbihCustomOpen
   tbEl.vibrate.textContent = 'Getar: ' + (s.vibrate ? 'Aktif' : 'Mati')
   tbEl.vibrate.setAttribute('aria-pressed', String(s.vibrate))
+  tbEl.sound.textContent = 'Suara: ' + (s.sound ? 'Aktif' : 'Mati')
+  tbEl.sound.setAttribute('aria-pressed', String(s.sound))
 
   // Kartu mini di Beranda
   tbEl.miniFill.style.strokeDashoffset = String(TB_MINI_C * (1 - p))
@@ -4075,6 +4121,7 @@ function tasbihTap() {
   let reached = false
   if (s.count >= s.target) { s.done = true; s.rounds += 1; reached = true }
   tasbihBuzz(reached ? [60, 50, 120] : 12)
+  tasbihPlay(reached ? 'done' : 'tap')
   saveTasbih()
   renderTasbih()
   tasbihBump()
@@ -4145,6 +4192,15 @@ tbEl.vibrate.addEventListener('click', () => {
   renderTasbih()
   tasbihBuzz(30)
 })
+tbEl.sound.addEventListener('click', () => {
+  tasbihState.sound = !tasbihState.sound
+  saveTasbih()
+  renderTasbih()
+  tasbihPlay('tap')
+})
+// Aktifkan audio saat disentuh (aturan browser: suara baru boleh bunyi setelah ada sentuhan)
+tbEl.tap.addEventListener('touchend', () => tbGetAudio(), { passive: true })
+tbEl.tap.addEventListener('click', () => tbGetAudio())
 document.getElementById('tasbih-reset').addEventListener('click', () => { tbEl.confirm.hidden = false })
 document.getElementById('tasbih-confirm-no').addEventListener('click', () => { tbEl.confirm.hidden = true })
 document.getElementById('tasbih-confirm-yes').addEventListener('click', () => {
@@ -4157,6 +4213,7 @@ document.getElementById('tasbih-confirm-yes').addEventListener('click', () => {
 
 document.getElementById('btn-open-tasbih').addEventListener('click', () => {
   showScreen('tasbih')
+  tbGetAudio()
   renderTasbih()
   window.scrollTo(0, 0)
 })
