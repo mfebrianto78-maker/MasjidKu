@@ -742,6 +742,50 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
 .asma-arti{display:block;font-size:15px;color:rgba(27,36,32,0.75);margin-top:2px;line-height:1.45;}
 .asma-today-tag{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;color:var(--brand-dark);background:var(--gold);padding:4px 10px;border-radius:999px;}
 .asma-empty{text-align:center;padding:36px 0;}
+
+/* ---- Dashboard Admin ---- */
+.adm-shell{padding:40px 20px 28px;}
+.adm-tabs{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 4px;scrollbar-width:none;}
+.adm-tabs::-webkit-scrollbar{display:none;}
+.adm-tab{
+  flex-shrink:0;border:1px solid var(--border);background:#fff;color:var(--brand-dark);border-radius:999px;
+  padding:10px 16px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;
+}
+.adm-tab.active{background:var(--brand);color:#fff;border-color:var(--brand);}
+.adm-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+.adm-stat{
+  background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px;text-align:left;
+  font-family:inherit;cursor:default;
+}
+button.adm-stat{cursor:pointer;}
+.adm-stat b{display:block;font-size:26px;font-weight:800;color:var(--brand-dark);font-variant-numeric:tabular-nums;}
+.adm-stat span{font-size:13px;color:rgba(27,36,32,0.65);}
+.adm-stat.warn{background:#fef3c7;border-color:#f5d98a;}
+.adm-stat.warn b{color:#92400e;}
+.adm-section-title{font-size:15px;font-weight:800;margin:22px 0 8px;color:var(--brand-dark);}
+.adm-item{
+  display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--border);
+  border-radius:14px;padding:12px 14px;
+}
+.adm-item-row{display:flex;align-items:center;gap:12px;}
+.adm-item-main{min-width:0;flex:1;display:flex;flex-direction:column;}
+.adm-item-main b{font-size:15px;color:var(--brand-dark);word-break:break-word;}
+.adm-item-main small{font-size:12px;color:rgba(27,36,32,0.6);margin-top:2px;word-break:break-word;}
+.adm-item-actions{display:flex;gap:8px;justify-content:flex-end;}
+.adm-btn{
+  border:1px solid var(--border);background:#fff;border-radius:10px;padding:9px 14px;font-size:13px;
+  font-weight:700;font-family:inherit;cursor:pointer;color:var(--brand-dark);
+}
+.adm-btn.danger{color:#991b1b;border-color:#fecaca;}
+.adm-label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--brand-dark);}
+.adm-hint{font-size:12px;color:rgba(27,36,32,0.6);margin:4px 0 0;}
+.adm-badge{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--gold);color:var(--brand-dark);margin-left:6px;vertical-align:middle;}
+.adm-avatar{
+  width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;display:flex;
+  align-items:center;justify-content:center;font-weight:800;flex-shrink:0;
+}
+.adm-flash{background:var(--brand-light);color:var(--brand-dark);font-weight:700;font-size:13px;border-radius:12px;padding:10px 14px;margin-top:14px;}
+.adm-count{margin:10px 0 8px;font-size:13px;}
 </style>
 </head>
 <body>
@@ -1155,6 +1199,11 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
         <button class="menu-card-item" data-akun="favorit-masjid">Masjid Favorit</button>
         <button class="menu-card-item" data-akun="privasi">Privasi & Keamanan</button>
       </div>
+      <button class="belajar-card belajar-card-green" id="btn-open-admin" type="button" hidden style="margin:12px 0;">
+        <span class="belajar-card-icon">🛠️</span>
+        <span class="belajar-card-text"><b>Dashboard Admin</b><small id="admin-entry-sub">Kelola konten, masjid, dan pengguna</small></span>
+        <span class="belajar-card-arrow">›</span>
+      </button>
       <button class="btn-outline-danger" id="logout-btn">Keluar</button>
     </div>
 
@@ -1466,6 +1515,24 @@ h2.mt{margin-top:24px;font-size:14px;font-weight:700;}
     </div>
     <p class="muted asma-count" id="asma-count">99 nama</p>
     <div id="asma-list"></div>
+  </div>
+</section>
+
+<section id="screen-admin" class="screen">
+  <div class="app-shell adm-shell">
+    <button class="back-btn" id="adm-back" type="button">‹ Kembali</button>
+    <h1 class="page-title">Dashboard Admin</h1>
+    <p class="muted">Kelola konten, masjid, dan pengguna MasjidKu.</p>
+    <div class="adm-tabs" id="adm-tabs">
+      <button class="adm-tab active" type="button" data-adm="ringkasan">Ringkasan</button>
+      <button class="adm-tab" type="button" data-adm="masjid">Masjid</button>
+      <button class="adm-tab" type="button" data-adm="doa">Doa</button>
+      <button class="adm-tab" type="button" data-adm="belajar">Belajar</button>
+      <button class="adm-tab" type="button" data-adm="ceramah">Ceramah</button>
+      <button class="adm-tab" type="button" data-adm="kurasi">Kurasi</button>
+      <button class="adm-tab" type="button" data-adm="pengguna">Pengguna</button>
+    </div>
+    <div id="adm-body"></div>
   </div>
 </section>
 
@@ -4759,6 +4826,431 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') renderAsmaToday()
 })
 renderAsmaToday()
+
+
+// ============================================================
+// ===== Dashboard Admin (khusus akun admin) ==================
+// ============================================================
+const ADM_CONFIG = {
+  doa: {
+    table: 'doas', label: 'Doa', order: 'sort_order', autoOrder: true, categoryKey: 'category',
+    title: (r) => r.title, sub: (r) => r.category || '',
+    searchKeys: ['title', 'category', 'translation_id'],
+    fields: [
+      { key: 'category', label: 'Kategori', type: 'text', required: true, hint: 'Pilih kategori yang sudah ada atau ketik kategori baru.' },
+      { key: 'title', label: 'Judul doa', type: 'text', required: true },
+      { key: 'arabic_text', label: 'Teks Arab', type: 'textarea', required: true, arabic: true },
+      { key: 'latin_text', label: 'Bacaan Latin', type: 'textarea' },
+      { key: 'translation_id', label: 'Arti (Bahasa Indonesia)', type: 'textarea', required: true },
+      { key: 'source_reference', label: 'Sumber / dalil', type: 'text' },
+      { key: 'sort_order', label: 'Urutan tampil', type: 'number', hint: 'Angka kecil tampil lebih dulu. Kosongkan untuk ditaruh paling akhir.' }
+    ]
+  },
+  belajar: {
+    table: 'learning_contents', label: 'Materi', order: 'created_at', autoOrder: false, categoryKey: 'category',
+    title: (r) => r.title, sub: (r) => r.category || '',
+    searchKeys: ['title', 'category', 'summary'],
+    fields: [
+      { key: 'category', label: 'Kategori', type: 'text', required: true, hint: 'Pilih kategori yang sudah ada atau ketik kategori baru.' },
+      { key: 'title', label: 'Judul', type: 'text', required: true },
+      { key: 'summary', label: 'Ringkasan singkat', type: 'textarea' },
+      { key: 'content', label: 'Isi materi', type: 'textarea', required: true, tall: true },
+      { key: 'source', label: 'Sumber', type: 'text' }
+    ]
+  },
+  ceramah: {
+    table: 'ceramah_videos', label: 'Video Ceramah', order: 'sort_order', autoOrder: true,
+    title: (r) => r.title, sub: (r) => r.ustad_name || '',
+    searchKeys: ['title', 'ustad_name'],
+    fields: [
+      { key: 'title', label: 'Judul video', type: 'text', required: true },
+      { key: 'ustad_name', label: 'Nama ustadz / penceramah', type: 'text', required: true },
+      {
+        key: 'youtube_video_id', label: 'Link YouTube', type: 'text', required: true,
+        hint: 'Tempel link video YouTube (atau ID videonya).',
+        transform: (v) => {
+          const m = /(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/.exec(v)
+          if (m) return m[1]
+          return /^[A-Za-z0-9_-]{11}$/.test(v) ? v : null
+        },
+        errorMsg: 'Link atau ID YouTube tidak valid.'
+      },
+      { key: 'description', label: 'Deskripsi', type: 'textarea' },
+      { key: 'sort_order', label: 'Urutan tampil', type: 'number', hint: 'Kosongkan untuk ditaruh paling akhir.' }
+    ]
+  }
+}
+
+const admEl = {
+  entry: document.getElementById('btn-open-admin'),
+  entrySub: document.getElementById('admin-entry-sub'),
+  body: document.getElementById('adm-body'),
+  tabs: document.querySelectorAll('#adm-tabs .adm-tab')
+}
+const admState = { tab: 'ringkasan', crud: null, rows: [], editId: null, users: [], flash: '' }
+let admToken = 0
+let admReturn = false
+
+function admErrHtml(error) {
+  return '<div class="empty-state tall">Gagal memuat: ' + escapeHtml(error.message || 'terjadi kesalahan') +
+    '<br><small>Kalau ini soal izin akses, jalankan file SQL admin di Supabase.</small></div>'
+}
+function admWriteHint(error) {
+  const msg = error.message || 'terjadi kesalahan'
+  return error.code === '42501' || /row-level security|permission/i.test(msg)
+    ? 'Ditolak oleh Supabase (izin admin belum diatur). Jalankan file SQL admin di Supabase. Detail: ' + msg
+    : msg
+}
+
+// ----- Tombol masuk di tab Akun -----
+async function admRefreshEntry() {
+  if (!admEl.entry) return
+  try {
+    if (typeof supabase === 'undefined' || !supabase) { admEl.entry.hidden = true; return }
+    const isAdm = await checkIsAdmin()
+    admEl.entry.hidden = !isAdm
+    if (isAdm) {
+      const { count, error } = await supabase.from('masjids').select('*', { count: 'exact', head: true }).eq('verification_status', 'pending')
+      admEl.entrySub.textContent = !error && count ? count + ' masjid menunggu verifikasi' : 'Kelola konten, masjid, dan pengguna'
+    }
+  } catch (e) { admEl.entry.hidden = true }
+}
+
+// ----- Navigasi tab -----
+function admSetTab(tab) {
+  admToken += 1
+  admState.tab = tab
+  admState.editId = null
+  admEl.tabs.forEach((b) => b.classList.toggle('active', b.dataset.adm === tab))
+  if (tab === 'ringkasan') admRenderRingkasan()
+  else if (tab === 'masjid') admRenderMasjid()
+  else if (tab === 'kurasi') admRenderKurasi()
+  else if (tab === 'pengguna') admLoadUsers()
+  else admLoadCrud(tab)
+}
+
+async function admCount(table, filterFn) {
+  try {
+    let q = supabase.from(table).select('*', { count: 'exact', head: true })
+    if (filterFn) q = filterFn(q)
+    const { count, error } = await q
+    return error ? null : count
+  } catch (e) { return null }
+}
+const admNum = (n) => (n === null || n === undefined ? '—' : String(n))
+
+// ----- Ringkasan -----
+async function admRenderRingkasan() {
+  const token = admToken
+  admEl.body.innerHTML = '<div class="empty-state">Memuat ringkasan...</div>'
+  const [masjid, pending, verified, users, doa, belajar, ceramah, sejarah, galeri] = await Promise.all([
+    admCount('masjids'),
+    admCount('masjids', (q) => q.eq('verification_status', 'pending')),
+    admCount('masjids', (q) => q.eq('verification_status', 'verified')),
+    admCount('profiles'),
+    admCount('doas'),
+    admCount('learning_contents'),
+    admCount('ceramah_videos'),
+    admCount('sejarah_islam'),
+    admCount('galeri_masjid_dunia')
+  ])
+  if (token !== admToken) return
+  admEl.body.innerHTML = `
+    <div class="adm-stats">
+      <button type="button" class="adm-stat ${pending ? 'warn' : ''}" data-go="masjid"><b>${admNum(pending)}</b><span>Masjid menunggu verifikasi</span></button>
+      <button type="button" class="adm-stat" data-go="masjid"><b>${admNum(verified)}</b><span>Masjid terverifikasi</span></button>
+      <button type="button" class="adm-stat" data-go="masjid"><b>${admNum(masjid)}</b><span>Total masjid terdaftar</span></button>
+      <button type="button" class="adm-stat" data-go="pengguna"><b>${admNum(users)}</b><span>Pengguna</span></button>
+      <button type="button" class="adm-stat" data-go="doa"><b>${admNum(doa)}</b><span>Doa</span></button>
+      <button type="button" class="adm-stat" data-go="belajar"><b>${admNum(belajar)}</b><span>Materi Belajar</span></button>
+      <button type="button" class="adm-stat" data-go="ceramah"><b>${admNum(ceramah)}</b><span>Video Ceramah</span></button>
+      <button type="button" class="adm-stat" data-go="kurasi"><b>${admNum(sejarah)}</b><span>Cerita Sejarah Islam</span></button>
+      <button type="button" class="adm-stat" data-go="kurasi"><b>${admNum(galeri)}</b><span>Galeri Masjid Dunia</span></button>
+    </div>
+    <p class="muted adm-hint" style="margin-top:14px;">Ketuk salah satu kotak untuk membuka bagian pengelolaannya. Tanda "—" berarti datanya belum bisa dibaca (periksa izin di Supabase).</p>`
+}
+
+// ----- Masjid -----
+async function admRenderMasjid() {
+  const token = admToken
+  admEl.body.innerHTML = '<div class="empty-state">Memuat...</div>'
+  const [pending, verified, rejected, suspended] = await Promise.all(
+    ['pending', 'verified', 'rejected', 'suspended'].map((s) => admCount('masjids', (q) => q.eq('verification_status', s)))
+  )
+  if (token !== admToken) return
+  admEl.body.innerHTML = `
+    <div class="adm-stats">
+      <div class="adm-stat ${pending ? 'warn' : ''}"><b>${admNum(pending)}</b><span>Menunggu</span></div>
+      <div class="adm-stat"><b>${admNum(verified)}</b><span>Terverifikasi</span></div>
+      <div class="adm-stat"><b>${admNum(rejected)}</b><span>Ditolak</span></div>
+      <div class="adm-stat"><b>${admNum(suspended)}</b><span>Disuspend</span></div>
+    </div>
+    <button class="btn-primary" type="button" data-act="open-verifikasi" style="margin-top:16px;">Buka Verifikasi Masjid</button>
+    <p class="adm-hint">Di sana Anda bisa memverifikasi, menolak, men-suspend, mengedit, atau menghapus masjid.</p>`
+}
+
+// ----- Kurasi (Sejarah & Galeri) -----
+function admRenderKurasi() {
+  admEl.body.innerHTML = `
+    <p class="adm-section-title">Konten kurasi</p>
+    <button class="btn-primary" type="button" data-act="open-sejarah" style="margin-top:4px;">Kelola Sejarah Islam</button>
+    <button class="btn-primary" type="button" data-act="open-galeri" style="margin-top:10px;">Kelola Galeri Masjid Dunia</button>
+    <p class="adm-hint">Di layar tersebut tombol tambah, edit, dan hapus tampil khusus untuk admin.</p>`
+}
+function admOpenExisting(btnId) {
+  const btn = document.getElementById(btnId)
+  if (!btn) return
+  admReturn = true
+  btn.click()
+}
+;['verifikasi-back', 'sejarah-back-to-app', 'galeri-dunia-back'].forEach((id) => {
+  const el = document.getElementById(id)
+  if (el) el.addEventListener('click', () => { if (admReturn) { admReturn = false; showScreen('admin') } })
+})
+
+// ----- CRUD umum (Doa, Materi, Ceramah) -----
+async function admLoadCrud(key) {
+  const cfg = ADM_CONFIG[key]
+  const token = admToken
+  admState.crud = key
+  admEl.body.innerHTML = '<div class="empty-state">Memuat data...</div>'
+  const { data, error } = await supabase.from(cfg.table).select('*').order(cfg.order, { ascending: true }).limit(2000)
+  if (token !== admToken) return
+  if (error) { admEl.body.innerHTML = admErrHtml(error); return }
+  admState.rows = data || []
+  const flash = admState.flash
+  admState.flash = ''
+  admEl.body.innerHTML = `
+    ${flash ? '<p class="adm-flash">' + escapeHtml(flash) + '</p>' : ''}
+    <button class="btn-primary" type="button" data-act="add" style="margin-top:16px;">+ Tambah ${escapeHtml(cfg.label)}</button>
+    <input id="adm-search" class="search-input" placeholder="Cari ${escapeHtml(cfg.label.toLowerCase())}..." style="margin-top:12px;" />
+    <p class="muted adm-count" id="adm-count"></p>
+    <div class="manage-list" id="adm-list"></div>`
+  admRenderList()
+}
+
+function admRenderList() {
+  const cfg = ADM_CONFIG[admState.crud]
+  const searchEl = document.getElementById('adm-search')
+  const kw = searchEl ? searchEl.value.trim().toLowerCase() : ''
+  const rows = kw
+    ? admState.rows.filter((r) => cfg.searchKeys.some((k) => String(r[k] || '').toLowerCase().includes(kw)))
+    : admState.rows
+  document.getElementById('adm-count').textContent = rows.length + ' data'
+  document.getElementById('adm-list').innerHTML = rows.length
+    ? rows.map((r) => `
+      <div class="adm-item">
+        <div class="adm-item-row"><div class="adm-item-main"><b>${escapeHtml(cfg.title(r) || '(tanpa judul)')}</b><small>${escapeHtml(cfg.sub(r))}</small></div></div>
+        <div class="adm-item-actions">
+          <button class="adm-btn" type="button" data-act="edit" data-id="${escapeHtml(String(r.id))}">✏️ Edit</button>
+          <button class="adm-btn danger" type="button" data-act="del" data-id="${escapeHtml(String(r.id))}">🗑️ Hapus</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty-state">Tidak ada data.</div>'
+}
+
+function admOpenForm(row) {
+  const cfg = ADM_CONFIG[admState.crud]
+  admState.editId = row ? row.id : null
+  const cats = cfg.categoryKey
+    ? [...new Set(admState.rows.map((r) => r[cfg.categoryKey]).filter(Boolean))]
+    : []
+  const fieldsHtml = cfg.fields.map((f) => {
+    const id = 'adm-f-' + f.key
+    let input
+    if (f.type === 'textarea') input = `<textarea id="${id}" rows="${f.tall ? 10 : 4}" ${f.arabic ? 'dir="rtl" lang="ar"' : ''}></textarea>`
+    else if (f.type === 'number') input = `<input id="${id}" type="number" inputmode="numeric" />`
+    else input = `<input id="${id}" type="text" ${f.key === cfg.categoryKey ? 'list="adm-cat-list" autocomplete="off"' : ''} />`
+    return `<label class="adm-label" for="${id}">${escapeHtml(f.label)}${f.required ? ' *' : ''}</label>${input}${f.hint ? '<p class="adm-hint">' + escapeHtml(f.hint) + '</p>' : ''}`
+  }).join('')
+  admEl.body.innerHTML = `
+    <h2 style="font-size:17px;font-weight:800;margin:18px 0 0;">${row ? 'Ubah' : 'Tambah'} ${escapeHtml(cfg.label)}</h2>
+    <form id="adm-form" class="manage-form" autocomplete="off">
+      ${fieldsHtml}
+      <datalist id="adm-cat-list">${cats.map((c) => '<option value="' + escapeHtml(c) + '"></option>').join('')}</datalist>
+      <p id="adm-form-error" class="auth-error" role="alert" hidden></p>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-secondary" data-act="cancel">Batal</button>
+        <button type="submit" class="btn-primary" id="adm-save" style="flex:1;">Simpan</button>
+      </div>
+    </form>`
+  cfg.fields.forEach((f) => {
+    const el = document.getElementById('adm-f-' + f.key)
+    if (row && row[f.key] !== null && row[f.key] !== undefined) el.value = row[f.key]
+  })
+  window.scrollTo(0, 0)
+}
+
+async function admSubmitForm() {
+  const cfg = ADM_CONFIG[admState.crud]
+  const errEl = document.getElementById('adm-form-error')
+  const saveBtn = document.getElementById('adm-save')
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false }
+  errEl.hidden = true
+  const payload = {}
+  for (const f of cfg.fields) {
+    const raw = document.getElementById('adm-f-' + f.key).value.trim()
+    let v
+    if (f.type === 'number') {
+      v = raw === '' ? null : Number(raw)
+      if (v !== null && !Number.isFinite(v)) return fail('Kolom "' + f.label + '" harus berupa angka.')
+    } else {
+      v = raw === '' ? null : raw
+      if (v !== null && f.transform) {
+        v = f.transform(v)
+        if (v === null) return fail(f.errorMsg || 'Isian "' + f.label + '" tidak valid.')
+      }
+    }
+    if (f.required && v === null) return fail('Kolom "' + f.label + '" wajib diisi.')
+    payload[f.key] = v
+  }
+  if (payload.sort_order === null || payload.sort_order === undefined) {
+    if (admState.editId === null && cfg.autoOrder) {
+      payload.sort_order = admState.rows.reduce((m, r) => Math.max(m, Number(r.sort_order) || 0), 0) + 1
+    } else {
+      delete payload.sort_order
+    }
+  }
+  saveBtn.disabled = true
+  saveBtn.textContent = 'Menyimpan...'
+  let res
+  try {
+    res = admState.editId === null
+      ? await supabase.from(cfg.table).insert(payload).select('id')
+      : await supabase.from(cfg.table).update(payload).eq('id', admState.editId).select('id')
+  } catch (e) { res = { error: { message: 'Koneksi bermasalah. Coba lagi.' } } }
+  saveBtn.disabled = false
+  saveBtn.textContent = 'Simpan'
+  if (res.error) return fail('Gagal menyimpan: ' + admWriteHint(res.error))
+  if (!res.data || !res.data.length) return fail('Tidak ada perubahan yang tersimpan. Kemungkinan izin admin di Supabase belum diatur (jalankan file SQL admin).')
+  admState.flash = admState.editId === null ? 'Berhasil ditambahkan.' : 'Perubahan berhasil disimpan.'
+  admState.editId = null
+  admToken += 1
+  await admLoadCrud(admState.crud)
+}
+
+async function admDeleteRow(id) {
+  const cfg = ADM_CONFIG[admState.crud]
+  const row = admState.rows.find((r) => String(r.id) === String(id))
+  if (!row) return
+  if (!confirm('Hapus "' + (cfg.title(row) || 'data ini') + '"? Tindakan ini tidak bisa dibatalkan.')) return
+  const { data, error } = await supabase.from(cfg.table).delete().eq('id', row.id).select('id')
+  if (error) { alert('Gagal menghapus: ' + admWriteHint(error)); return }
+  if (!data || !data.length) { alert('Tidak ada data yang terhapus. Kemungkinan izin admin di Supabase belum diatur.'); return }
+  admState.flash = 'Data berhasil dihapus.'
+  admToken += 1
+  await admLoadCrud(admState.crud)
+}
+
+// ----- Pengguna -----
+async function admLoadUsers() {
+  const token = admToken
+  admEl.body.innerHTML = '<div class="empty-state">Memuat pengguna...</div>'
+  const { data, error } = await supabase.from('profiles').select('*').limit(1000)
+  if (token !== admToken) return
+  if (error) { admEl.body.innerHTML = admErrHtml(error); return }
+  admState.users = (data || []).sort((a, b) => String(a.full_name || '~').localeCompare(String(b.full_name || '~'), 'id'))
+  const flash = admState.flash
+  admState.flash = ''
+  admEl.body.innerHTML = `
+    ${flash ? '<p class="adm-flash">' + escapeHtml(flash) + '</p>' : ''}
+    <input id="adm-search" class="search-input" placeholder="Cari nama pengguna..." style="margin-top:16px;" />
+    <p class="muted adm-count" id="adm-count"></p>
+    <div class="manage-list" id="adm-list"></div>`
+  admRenderUsers()
+}
+
+function admRenderUsers() {
+  const kw = (document.getElementById('adm-search').value || '').trim().toLowerCase()
+  const rows = kw
+    ? admState.users.filter((u) => String(u.full_name || '').toLowerCase().includes(kw) || String(u.email || '').toLowerCase().includes(kw))
+    : admState.users
+  document.getElementById('adm-count').textContent = rows.length + ' pengguna'
+  document.getElementById('adm-list').innerHTML = rows.length
+    ? rows.map((u) => {
+        const name = u.full_name || '(tanpa nama)'
+        return `
+      <div class="adm-item">
+        <div class="adm-item-row">
+          <div class="adm-avatar">${escapeHtml(name.charAt(0).toUpperCase())}</div>
+          <div class="adm-item-main"><b>${escapeHtml(name)}${u.is_admin ? '<span class="adm-badge">ADMIN</span>' : ''}</b><small>${escapeHtml(u.email || String(u.id).slice(0, 8))}</small></div>
+        </div>
+        <div class="adm-item-actions">
+          <button class="adm-btn ${u.is_admin ? 'danger' : ''}" type="button" data-act="toggle-admin" data-id="${escapeHtml(String(u.id))}">${u.is_admin ? 'Cabut admin' : 'Jadikan admin'}</button>
+        </div>
+      </div>`
+      }).join('')
+    : '<div class="empty-state">Pengguna tidak ditemukan.</div>'
+}
+
+async function admToggleAdmin(id) {
+  const u = admState.users.find((x) => String(x.id) === String(id))
+  if (!u) return
+  const selfId = await getCurrentUserId()
+  if (String(u.id) === String(selfId)) { alert('Status admin akun Anda sendiri tidak bisa dicabut dari sini.'); return }
+  const makeAdmin = !u.is_admin
+  const name = u.full_name || 'pengguna ini'
+  if (!confirm((makeAdmin ? 'Jadikan "' : 'Cabut status admin dari "') + name + (makeAdmin ? '" sebagai admin? Admin bisa mengelola semua data aplikasi.' : '"?'))) return
+  const { data, error } = await supabase.from('profiles').update({ is_admin: makeAdmin }).eq('id', u.id).select('id')
+  if (error) { alert('Gagal mengubah: ' + admWriteHint(error)); return }
+  if (!data || !data.length) { alert('Tidak ada perubahan yang tersimpan. Kemungkinan izin admin di Supabase belum diatur.'); return }
+  admState.flash = makeAdmin ? name + ' sekarang admin.' : 'Status admin ' + name + ' dicabut.'
+  admToken += 1
+  await admLoadUsers()
+}
+
+// ----- Pemasangan event -----
+admEl.tabs.forEach((b) => b.addEventListener('click', () => admSetTab(b.dataset.adm)))
+
+admEl.body.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-go]')
+  if (go) { admSetTab(go.dataset.go); return }
+  const btn = e.target.closest('[data-act]')
+  if (!btn) return
+  const act = btn.dataset.act
+  if (act === 'add') admOpenForm(null)
+  else if (act === 'edit') admOpenForm(admState.rows.find((r) => String(r.id) === btn.dataset.id) || null)
+  else if (act === 'del') admDeleteRow(btn.dataset.id)
+  else if (act === 'cancel') admLoadCrud(admState.crud)
+  else if (act === 'toggle-admin') admToggleAdmin(btn.dataset.id)
+  else if (act === 'open-verifikasi') admOpenExisting('btn-open-verifikasi')
+  else if (act === 'open-sejarah') admOpenExisting('btn-open-sejarah-islam')
+  else if (act === 'open-galeri') admOpenExisting('btn-open-galeri-dunia')
+})
+admEl.body.addEventListener('input', (e) => {
+  if (e.target.id !== 'adm-search') return
+  if (admState.tab === 'pengguna') admRenderUsers()
+  else admRenderList()
+})
+admEl.body.addEventListener('submit', (e) => {
+  e.preventDefault()
+  if (e.target.id === 'adm-form') admSubmitForm()
+})
+
+document.getElementById('adm-back').addEventListener('click', () => {
+  admReturn = false
+  admToken += 1
+  showScreen('app')
+  admRefreshEntry()
+})
+if (admEl.entry) {
+  admEl.entry.addEventListener('click', async () => {
+    if (!(await checkIsAdmin())) { admEl.entry.hidden = true; alert('Halaman ini khusus admin.'); return }
+    showScreen('admin')
+    admSetTab('ringkasan')
+    window.scrollTo(0, 0)
+  })
+}
+
+// Tombol masuk muncul hanya untuk admin: cek saat aplikasi dibuka, saat membuka tab Akun, dan saat status login berubah
+const admAkunNav = document.querySelector('[data-nav="akun"]')
+if (admAkunNav) admAkunNav.addEventListener('click', () => { admRefreshEntry() })
+setTimeout(() => { admRefreshEntry() }, 2500)
+try {
+  if (typeof supabase !== 'undefined' && supabase && supabase.auth && supabase.auth.onAuthStateChange) {
+    supabase.auth.onAuthStateChange(() => { setTimeout(() => { admRefreshEntry() }, 800) })
+  }
+} catch (e) { /* abaikan */ }
 
 })
 </script>
