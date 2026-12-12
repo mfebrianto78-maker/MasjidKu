@@ -786,6 +786,14 @@ button.adm-stat{cursor:pointer;}
 }
 .adm-flash{background:var(--brand-light);color:var(--brand-dark);font-weight:700;font-size:13px;border-radius:12px;padding:10px 14px;margin-top:14px;}
 .adm-count{margin:10px 0 8px;font-size:13px;}
+
+.adm-sub{display:flex;gap:8px;margin-top:16px;}
+.adm-sub .adm-tab{flex:1;text-align:center;padding:10px 8px;font-size:13px;}
+.adm-role-select{
+  border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:13px;font-weight:700;
+  font-family:inherit;background:#fff;color:var(--brand-dark);
+}
+.adm-item-text{font-size:13px;line-height:1.45;color:rgba(27,36,32,0.75);margin:0;word-break:break-word;}
 </style>
 </head>
 <body>
@@ -1526,6 +1534,9 @@ button.adm-stat{cursor:pointer;}
     <div class="adm-tabs" id="adm-tabs">
       <button class="adm-tab active" type="button" data-adm="ringkasan">Ringkasan</button>
       <button class="adm-tab" type="button" data-adm="masjid">Masjid</button>
+      <button class="adm-tab" type="button" data-adm="pengurus">Pengurus</button>
+      <button class="adm-tab" type="button" data-adm="kegiatan">Kegiatan</button>
+      <button class="adm-tab" type="button" data-adm="pengumuman">Pengumuman</button>
       <button class="adm-tab" type="button" data-adm="doa">Doa</button>
       <button class="adm-tab" type="button" data-adm="belajar">Belajar</button>
       <button class="adm-tab" type="button" data-adm="ceramah">Ceramah</button>
@@ -4925,6 +4936,9 @@ function admSetTab(tab) {
   if (tab === 'ringkasan') admRenderRingkasan()
   else if (tab === 'masjid') admRenderMasjid()
   else if (tab === 'kurasi') admRenderKurasi()
+  else if (tab === 'pengurus') admLoadPengurus('daftar')
+  else if (tab === 'kegiatan') admLoadEvents()
+  else if (tab === 'pengumuman') admLoadAnn()
   else if (tab === 'pengguna') admLoadUsers()
   else admLoadCrud(tab)
 }
@@ -4940,14 +4954,40 @@ async function admCount(table, filterFn) {
 const admNum = (n) => (n === null || n === undefined ? '—' : String(n))
 
 // ----- Ringkasan -----
+function admToday() {
+  const d = new Date()
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())
+}
+async function admNoManagerCount() {
+  try {
+    const [m, g] = await Promise.all([
+      supabase.from('masjids').select('id').eq('verification_status', 'verified').limit(5000),
+      supabase.from('masjid_managers').select('masjid_id').limit(5000)
+    ])
+    if (m.error || g.error) return null
+    const has = new Set((g.data || []).map((r) => String(r.masjid_id)))
+    return (m.data || []).filter((x) => !has.has(String(x.id))).length
+  } catch (e) { return null }
+}
+function admStat(num, label, go, warn) {
+  return `<button type="button" class="adm-stat ${warn ? 'warn' : ''}" data-go="${go}"><b>${admNum(num)}</b><span>${label}</span></button>`
+}
 async function admRenderRingkasan() {
   const token = admToken
   admEl.body.innerHTML = '<div class="empty-state">Memuat ringkasan...</div>'
-  const [masjid, pending, verified, users, doa, belajar, ceramah, sejarah, galeri] = await Promise.all([
+  const today = admToday()
+  const [masjid, pending, verified, noMgr, users, admins, mgrs, evUp, evAll, ann, gal, doa, belajar, ceramah, sejarah, galeri] = await Promise.all([
     admCount('masjids'),
     admCount('masjids', (q) => q.eq('verification_status', 'pending')),
     admCount('masjids', (q) => q.eq('verification_status', 'verified')),
+    admNoManagerCount(),
     admCount('profiles'),
+    admCount('profiles', (q) => q.eq('is_admin', true)),
+    admCount('masjid_managers'),
+    admCount('masjid_events', (q) => q.gte('event_date', today)),
+    admCount('masjid_events'),
+    admCount('masjid_announcements'),
+    admCount('masjid_gallery'),
     admCount('doas'),
     admCount('learning_contents'),
     admCount('ceramah_videos'),
@@ -4956,18 +4996,35 @@ async function admRenderRingkasan() {
   ])
   if (token !== admToken) return
   admEl.body.innerHTML = `
-    <div class="adm-stats">
-      <button type="button" class="adm-stat ${pending ? 'warn' : ''}" data-go="masjid"><b>${admNum(pending)}</b><span>Masjid menunggu verifikasi</span></button>
-      <button type="button" class="adm-stat" data-go="masjid"><b>${admNum(verified)}</b><span>Masjid terverifikasi</span></button>
-      <button type="button" class="adm-stat" data-go="masjid"><b>${admNum(masjid)}</b><span>Total masjid terdaftar</span></button>
-      <button type="button" class="adm-stat" data-go="pengguna"><b>${admNum(users)}</b><span>Pengguna</span></button>
-      <button type="button" class="adm-stat" data-go="doa"><b>${admNum(doa)}</b><span>Doa</span></button>
-      <button type="button" class="adm-stat" data-go="belajar"><b>${admNum(belajar)}</b><span>Materi Belajar</span></button>
-      <button type="button" class="adm-stat" data-go="ceramah"><b>${admNum(ceramah)}</b><span>Video Ceramah</span></button>
-      <button type="button" class="adm-stat" data-go="kurasi"><b>${admNum(sejarah)}</b><span>Cerita Sejarah Islam</span></button>
-      <button type="button" class="adm-stat" data-go="kurasi"><b>${admNum(galeri)}</b><span>Galeri Masjid Dunia</span></button>
+    <p class="adm-section-title">Masjid</p>
+    <div class="adm-stats" style="margin-top:0;">
+      ${admStat(pending, 'Menunggu verifikasi', 'masjid', pending)}
+      ${admStat(verified, 'Terverifikasi', 'masjid')}
+      ${admStat(masjid, 'Total masjid', 'masjid')}
+      ${admStat(noMgr, 'Terverifikasi tanpa pengurus', 'pengurus', noMgr)}
     </div>
-    <p class="muted adm-hint" style="margin-top:14px;">Ketuk salah satu kotak untuk membuka bagian pengelolaannya. Tanda "—" berarti datanya belum bisa dibaca (periksa izin di Supabase).</p>`
+    <p class="adm-section-title">Pengguna</p>
+    <div class="adm-stats" style="margin-top:0;">
+      ${admStat(users, 'Pengguna terdaftar', 'pengguna')}
+      ${admStat(admins, 'Admin', 'pengguna')}
+      ${admStat(mgrs, 'Penugasan pengurus', 'pengurus')}
+    </div>
+    <p class="adm-section-title">Aktivitas masjid</p>
+    <div class="adm-stats" style="margin-top:0;">
+      ${admStat(evUp, 'Kegiatan mendatang', 'kegiatan')}
+      ${admStat(evAll, 'Total kegiatan', 'kegiatan')}
+      ${admStat(ann, 'Pengumuman', 'pengumuman')}
+      ${admStat(gal, 'Foto galeri masjid', 'masjid')}
+    </div>
+    <p class="adm-section-title">Konten aplikasi</p>
+    <div class="adm-stats" style="margin-top:0;">
+      ${admStat(doa, 'Doa', 'doa')}
+      ${admStat(belajar, 'Materi Belajar', 'belajar')}
+      ${admStat(ceramah, 'Video Ceramah', 'ceramah')}
+      ${admStat(sejarah, 'Cerita Sejarah Islam', 'kurasi')}
+      ${admStat(galeri, 'Galeri Masjid Dunia', 'kurasi')}
+    </div>
+    <p class="muted adm-hint" style="margin-top:14px;">Kotak berwarna kuning perlu perhatian. Ketuk kotak mana pun untuk membuka bagian pengelolaannya. Tanda "—" berarti datanya belum bisa dibaca (periksa izin di Supabase).</p>`
 }
 
 // ----- Masjid -----
@@ -5199,12 +5256,309 @@ async function admToggleAdmin(id) {
   await admLoadUsers()
 }
 
+// ----- Pengurus masjid -----
+const ADM_ROLES = [['owner', 'Pemilik'], ['manager', 'Pengelola'], ['editor', 'Editor']]
+function admRoleLabel(r) { const f = ADM_ROLES.find((x) => x[0] === r); return f ? f[1] : (r || '-') }
+const admMeta = { masjids: [], mgr: [], profiles: [], masjidMap: {}, userMap: {} }
+admState.pView = 'daftar'
+admState.eFilter = 'upcoming'
+admState.events = []
+admState.ann = []
+
+function admMasjidName(id) { const m = admMeta.masjidMap[String(id)]; return m ? m.name : '(masjid sudah dihapus)' }
+function admUserName(id) { const u = admMeta.userMap[String(id)]; return u ? (u.full_name || '(pengguna tanpa nama)') : '(pengguna tidak ditemukan)' }
+
+async function admLoadPengurus(view) {
+  const token = admToken
+  if (view) admState.pView = view
+  admEl.body.innerHTML = '<div class="empty-state">Memuat data pengurus...</div>'
+  const [m, g, u] = await Promise.all([
+    supabase.from('masjids').select('id,name,city,verification_status').limit(5000),
+    supabase.from('masjid_managers').select('*').limit(5000),
+    supabase.from('profiles').select('id,full_name').limit(5000)
+  ])
+  if (token !== admToken) return
+  const err = m.error || g.error || u.error
+  if (err) { admEl.body.innerHTML = admErrHtml(err); return }
+  admMeta.masjids = m.data || []
+  admMeta.mgr = g.data || []
+  admMeta.profiles = u.data || []
+  admMeta.masjidMap = Object.fromEntries(admMeta.masjids.map((x) => [String(x.id), x]))
+  admMeta.userMap = Object.fromEntries(admMeta.profiles.map((x) => [String(x.id), x]))
+  const flash = admState.flash
+  admState.flash = ''
+  admEl.body.innerHTML = `
+    ${flash ? '<p class="adm-flash">' + escapeHtml(flash) + '</p>' : ''}
+    <button class="btn-primary" type="button" data-act="add-pengurus" style="margin-top:16px;">+ Tetapkan Pengurus</button>
+    <div class="adm-sub">
+      <button class="adm-tab ${admState.pView === 'daftar' ? 'active' : ''}" type="button" data-pview="daftar">Daftar pengurus</button>
+      <button class="adm-tab ${admState.pView === 'tanpa' ? 'active' : ''}" type="button" data-pview="tanpa">Masjid tanpa pengurus</button>
+    </div>
+    <input id="adm-search" class="search-input" placeholder="Cari masjid atau nama pengurus..." style="margin-top:12px;" />
+    <p class="muted adm-count" id="adm-count"></p>
+    <div class="manage-list" id="adm-list"></div>`
+  admRenderPengurusList()
+}
+
+function admRenderPengurusList() {
+  const kw = (document.getElementById('adm-search').value || '').trim().toLowerCase()
+  const listEl = document.getElementById('adm-list')
+  const countEl = document.getElementById('adm-count')
+  if (admState.pView === 'tanpa') {
+    const has = new Set(admMeta.mgr.map((r) => String(r.masjid_id)))
+    const rows = admMeta.masjids
+      .filter((x) => x.verification_status === 'verified' && !has.has(String(x.id)))
+      .filter((x) => !kw || String(x.name || '').toLowerCase().includes(kw) || String(x.city || '').toLowerCase().includes(kw))
+    countEl.textContent = rows.length + ' masjid terverifikasi belum punya pengurus'
+    listEl.innerHTML = rows.length
+      ? rows.map((x) => `
+        <div class="adm-item">
+          <div class="adm-item-row"><div class="adm-item-main"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.city || '-')}</small></div></div>
+          <div class="adm-item-actions"><button class="adm-btn" type="button" data-act="assign" data-mid="${escapeHtml(String(x.id))}">+ Tetapkan pengurus</button></div>
+        </div>`).join('')
+      : '<div class="empty-state">Semua masjid terverifikasi sudah punya pengurus.</div>'
+    return
+  }
+  const rows = admMeta.mgr.filter((r) => !kw || admMasjidName(r.masjid_id).toLowerCase().includes(kw) || admUserName(r.user_id).toLowerCase().includes(kw))
+    .sort((a, b) => admMasjidName(a.masjid_id).localeCompare(admMasjidName(b.masjid_id), 'id'))
+  countEl.textContent = rows.length + ' penugasan'
+  listEl.innerHTML = rows.length
+    ? rows.map((r) => `
+      <div class="adm-item">
+        <div class="adm-item-row"><div class="adm-item-main"><b>${escapeHtml(admMasjidName(r.masjid_id))}</b><small>${escapeHtml(admUserName(r.user_id))}</small></div></div>
+        <div class="adm-item-actions">
+          <select class="adm-role-select" data-m="${escapeHtml(String(r.masjid_id))}" data-u="${escapeHtml(String(r.user_id))}" aria-label="Peran pengurus">
+            ${ADM_ROLES.map((o) => '<option value="' + o[0] + '"' + (o[0] === r.role ? ' selected' : '') + '>' + o[1] + '</option>').join('')}
+            ${ADM_ROLES.some((o) => o[0] === r.role) ? '' : '<option value="' + escapeHtml(String(r.role)) + '" selected>' + escapeHtml(String(r.role)) + '</option>'}
+          </select>
+          <button class="adm-btn danger" type="button" data-act="mgr-del" data-m="${escapeHtml(String(r.masjid_id))}" data-u="${escapeHtml(String(r.user_id))}">Cabut</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty-state">Belum ada pengurus yang ditetapkan.</div>'
+}
+
+// Label unik untuk kotak pilihan (datalist)
+function admLabelMap(items, labelFn) {
+  const counts = {}
+  items.forEach((it) => { const l = labelFn(it); counts[l] = (counts[l] || 0) + 1 })
+  const map = new Map()
+  items.forEach((it) => {
+    let l = labelFn(it)
+    if (counts[l] > 1) l += ' #' + String(it.id).slice(0, 4)
+    map.set(l, it.id)
+  })
+  return map
+}
+let admPickMasjid = new Map()
+let admPickUser = new Map()
+
+function admOpenPengurusForm(masjidId) {
+  admPickMasjid = admLabelMap(admMeta.masjids, (x) => x.name + (x.city ? ' — ' + x.city : ''))
+  admPickUser = admLabelMap(admMeta.profiles, (x) => x.full_name || '(tanpa nama)')
+  admEl.body.innerHTML = `
+    <h2 style="font-size:17px;font-weight:800;margin:18px 0 0;">Tetapkan Pengurus Masjid</h2>
+    <form id="adm-pengurus-form" class="manage-form" autocomplete="off">
+      <label class="adm-label" for="adm-pf-masjid">Masjid *</label>
+      <input id="adm-pf-masjid" type="text" list="adm-masjid-list" placeholder="Ketik nama masjid lalu pilih dari daftar" />
+      <label class="adm-label" for="adm-pf-user">Pengguna *</label>
+      <input id="adm-pf-user" type="text" list="adm-user-list" placeholder="Ketik nama pengguna lalu pilih dari daftar" />
+      <p class="adm-hint">Pengguna harus sudah mendaftar di MasjidKu.</p>
+      <label class="adm-label" for="adm-pf-role">Peran *</label>
+      <select id="adm-pf-role">${ADM_ROLES.map((o) => '<option value="' + o[0] + '"' + (o[0] === 'manager' ? ' selected' : '') + '>' + o[1] + '</option>').join('')}</select>
+      <datalist id="adm-masjid-list">${[...admPickMasjid.keys()].map((l) => '<option value="' + escapeHtml(l) + '"></option>').join('')}</datalist>
+      <datalist id="adm-user-list">${[...admPickUser.keys()].map((l) => '<option value="' + escapeHtml(l) + '"></option>').join('')}</datalist>
+      <p id="adm-form-error" class="auth-error" role="alert" hidden></p>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-secondary" data-act="cancel-pengurus">Batal</button>
+        <button type="submit" class="btn-primary" id="adm-save" style="flex:1;">Simpan</button>
+      </div>
+    </form>`
+  if (masjidId !== null && masjidId !== undefined) {
+    for (const [label, id] of admPickMasjid) {
+      if (String(id) === String(masjidId)) { document.getElementById('adm-pf-masjid').value = label; break }
+    }
+  }
+  window.scrollTo(0, 0)
+}
+
+async function admSubmitPengurus() {
+  const errEl = document.getElementById('adm-form-error')
+  const saveBtn = document.getElementById('adm-save')
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false }
+  errEl.hidden = true
+  const mId = admPickMasjid.get(document.getElementById('adm-pf-masjid').value.trim())
+  const uId = admPickUser.get(document.getElementById('adm-pf-user').value.trim())
+  const role = document.getElementById('adm-pf-role').value
+  if (mId === undefined) return fail('Pilih masjid dari daftar yang muncul saat Anda mengetik.')
+  if (uId === undefined) return fail('Pilih pengguna dari daftar yang muncul saat Anda mengetik.')
+  if (admMeta.mgr.some((r) => String(r.masjid_id) === String(mId) && String(r.user_id) === String(uId))) {
+    return fail('Pengguna ini sudah menjadi pengurus masjid tersebut. Ubah perannya lewat daftar pengurus.')
+  }
+  saveBtn.disabled = true
+  saveBtn.textContent = 'Menyimpan...'
+  let res
+  try { res = await supabase.from('masjid_managers').insert({ masjid_id: mId, user_id: uId, role }).select() }
+  catch (e) { res = { error: { message: 'Koneksi bermasalah. Coba lagi.' } } }
+  saveBtn.disabled = false
+  saveBtn.textContent = 'Simpan'
+  if (res.error) return fail('Gagal menyimpan: ' + admWriteHint(res.error))
+  if (!res.data || !res.data.length) return fail('Tidak ada yang tersimpan. Kemungkinan izin admin di Supabase belum diatur (jalankan file SQL admin).')
+  admState.flash = admUserName(uId) + ' sekarang pengurus ' + admMasjidName(mId) + ' (' + admRoleLabel(role) + ').'
+  admState.pView = 'daftar'
+  admToken += 1
+  await admLoadPengurus('daftar')
+}
+
+function admFindManager(masjidId, userId) {
+  return admMeta.mgr.find((r) => String(r.masjid_id) === String(masjidId) && String(r.user_id) === String(userId))
+}
+
+async function admChangeRole(masjidId, userId, role) {
+  const target = admFindManager(masjidId, userId)
+  if (!target) return
+  const { data, error } = await supabase.from('masjid_managers').update({ role }).eq('masjid_id', target.masjid_id).eq('user_id', target.user_id).select()
+  if (error || !data || !data.length) {
+    alert('Gagal mengubah peran: ' + (error ? admWriteHint(error) : 'tidak ada perubahan tersimpan (periksa izin admin di Supabase).'))
+    admToken += 1
+    await admLoadPengurus()
+    return
+  }
+  target.role = role
+}
+
+async function admDeleteManager(masjidId, userId) {
+  const target = admFindManager(masjidId, userId)
+  if (!target) return
+  if (!confirm('Cabut ' + admUserName(userId) + ' dari pengurus ' + admMasjidName(masjidId) + '?')) return
+  const { data, error } = await supabase.from('masjid_managers').delete().eq('masjid_id', target.masjid_id).eq('user_id', target.user_id).select()
+  if (error) { alert('Gagal mencabut: ' + admWriteHint(error)); return }
+  if (!data || !data.length) { alert('Tidak ada yang terhapus. Kemungkinan izin admin di Supabase belum diatur.'); return }
+  admState.flash = 'Pengurus berhasil dicabut.'
+  admToken += 1
+  await admLoadPengurus()
+}
+
+// ----- Kegiatan semua masjid (moderasi) -----
+async function admLoadEvents() {
+  const token = admToken
+  admEl.body.innerHTML = '<div class="empty-state">Memuat kegiatan...</div>'
+  const [ev, m] = await Promise.all([
+    supabase.from('masjid_events').select('*').order('event_date', { ascending: false }).limit(1000),
+    supabase.from('masjids').select('id,name').limit(5000)
+  ])
+  if (token !== admToken) return
+  const err = ev.error || m.error
+  if (err) { admEl.body.innerHTML = admErrHtml(err); return }
+  admState.events = ev.data || []
+  admMeta.masjidMap = Object.fromEntries((m.data || []).map((x) => [String(x.id), x]))
+  const flash = admState.flash
+  admState.flash = ''
+  const f = admState.eFilter
+  admEl.body.innerHTML = `
+    ${flash ? '<p class="adm-flash">' + escapeHtml(flash) + '</p>' : ''}
+    <div class="adm-sub">
+      <button class="adm-tab ${f === 'upcoming' ? 'active' : ''}" type="button" data-efilter="upcoming">Mendatang</button>
+      <button class="adm-tab ${f === 'past' ? 'active' : ''}" type="button" data-efilter="past">Sudah lewat</button>
+      <button class="adm-tab ${f === 'all' ? 'active' : ''}" type="button" data-efilter="all">Semua</button>
+    </div>
+    <input id="adm-search" class="search-input" placeholder="Cari kegiatan atau nama masjid..." style="margin-top:12px;" />
+    <p class="muted adm-count" id="adm-count"></p>
+    <div class="manage-list" id="adm-list"></div>`
+  admRenderEvents()
+}
+
+function admRenderEvents() {
+  const kw = (document.getElementById('adm-search').value || '').trim().toLowerCase()
+  const today = admToday()
+  const f = admState.eFilter
+  let rows = admState.events.filter((ev) => f === 'all' || (f === 'upcoming' ? String(ev.event_date) >= today : String(ev.event_date) < today))
+  if (kw) rows = rows.filter((ev) => String(ev.title || '').toLowerCase().includes(kw) || admMasjidName(ev.masjid_id).toLowerCase().includes(kw))
+  rows = rows.slice().sort((a, b) => (f === 'upcoming'
+    ? String(a.event_date).localeCompare(String(b.event_date))
+    : String(b.event_date).localeCompare(String(a.event_date))))
+  document.getElementById('adm-count').textContent = rows.length + ' kegiatan'
+  document.getElementById('adm-list').innerHTML = rows.length
+    ? rows.map((ev) => `
+      <div class="adm-item">
+        <div class="adm-item-row"><div class="adm-item-main">
+          <b>${escapeHtml(ev.title || '(tanpa judul)')}${ev.event_type === 'kajian' ? ' · Kajian' : ''}</b>
+          <small>${escapeHtml(String(ev.event_date))}${ev.event_time ? ' · ' + escapeHtml(String(ev.event_time).slice(0, 5)) : ''}${ev.location ? ' · ' + escapeHtml(ev.location) : ''}</small>
+          <small>${escapeHtml(admMasjidName(ev.masjid_id))}</small>
+        </div></div>
+        ${ev.description ? '<p class="adm-item-text">' + escapeHtml(String(ev.description).slice(0, 160)) + (String(ev.description).length > 160 ? '...' : '') + '</p>' : ''}
+        <div class="adm-item-actions"><button class="adm-btn danger" type="button" data-act="del-event" data-id="${escapeHtml(String(ev.id))}">🗑️ Hapus</button></div>
+      </div>`).join('')
+    : '<div class="empty-state">Tidak ada kegiatan.</div>'
+}
+
+// ----- Pengumuman semua masjid (moderasi) -----
+async function admLoadAnn() {
+  const token = admToken
+  admEl.body.innerHTML = '<div class="empty-state">Memuat pengumuman...</div>'
+  let an = await supabase.from('masjid_announcements').select('*').order('created_at', { ascending: false }).limit(1000)
+  if (an.error) an = await supabase.from('masjid_announcements').select('*').limit(1000)
+  const m = await supabase.from('masjids').select('id,name').limit(5000)
+  if (token !== admToken) return
+  const err = an.error || m.error
+  if (err) { admEl.body.innerHTML = admErrHtml(err); return }
+  admState.ann = an.data || []
+  admMeta.masjidMap = Object.fromEntries((m.data || []).map((x) => [String(x.id), x]))
+  const flash = admState.flash
+  admState.flash = ''
+  admEl.body.innerHTML = `
+    ${flash ? '<p class="adm-flash">' + escapeHtml(flash) + '</p>' : ''}
+    <input id="adm-search" class="search-input" placeholder="Cari pengumuman atau nama masjid..." style="margin-top:16px;" />
+    <p class="muted adm-count" id="adm-count"></p>
+    <div class="manage-list" id="adm-list"></div>`
+  admRenderAnn()
+}
+
+function admRenderAnn() {
+  const kw = (document.getElementById('adm-search').value || '').trim().toLowerCase()
+  const rows = admState.ann.filter((a) => !kw || String(a.title || '').toLowerCase().includes(kw) || admMasjidName(a.masjid_id).toLowerCase().includes(kw))
+  document.getElementById('adm-count').textContent = rows.length + ' pengumuman'
+  document.getElementById('adm-list').innerHTML = rows.length
+    ? rows.map((a) => `
+      <div class="adm-item">
+        <div class="adm-item-row"><div class="adm-item-main"><b>${escapeHtml(a.title || '(tanpa judul)')}</b><small>${escapeHtml(admMasjidName(a.masjid_id))}</small></div></div>
+        ${a.content ? '<p class="adm-item-text">' + escapeHtml(String(a.content).slice(0, 220)) + (String(a.content).length > 220 ? '...' : '') + '</p>' : ''}
+        <div class="adm-item-actions"><button class="adm-btn danger" type="button" data-act="del-ann" data-id="${escapeHtml(String(a.id))}">🗑️ Hapus</button></div>
+      </div>`).join('')
+    : '<div class="empty-state">Tidak ada pengumuman.</div>'
+}
+
+async function admDeleteSimple(table, id, label, reloadFn, rows) {
+  const row = (rows || []).find((r) => String(r.id) === String(id))
+  if (!row) return
+  if (!confirm('Hapus ' + label + '? Tindakan ini tidak bisa dibatalkan.')) return
+  const { data, error } = await supabase.from(table).delete().eq('id', row.id).select('id')
+  if (error) { alert('Gagal menghapus: ' + admWriteHint(error)); return }
+  if (!data || !data.length) { alert('Tidak ada data yang terhapus. Kemungkinan izin admin di Supabase belum diatur (jalankan file SQL admin).'); return }
+  admState.flash = 'Berhasil dihapus.'
+  admToken += 1
+  await reloadFn()
+}
+
 // ----- Pemasangan event -----
 admEl.tabs.forEach((b) => b.addEventListener('click', () => admSetTab(b.dataset.adm)))
 
 admEl.body.addEventListener('click', (e) => {
   const go = e.target.closest('[data-go]')
   if (go) { admSetTab(go.dataset.go); return }
+  const pv = e.target.closest('[data-pview]')
+  if (pv) {
+    admState.pView = pv.dataset.pview
+    document.querySelectorAll('[data-pview]').forEach((b) => b.classList.toggle('active', b === pv))
+    admRenderPengurusList()
+    return
+  }
+  const ef = e.target.closest('[data-efilter]')
+  if (ef) {
+    admState.eFilter = ef.dataset.efilter
+    document.querySelectorAll('[data-efilter]').forEach((b) => b.classList.toggle('active', b === ef))
+    admRenderEvents()
+    return
+  }
   const btn = e.target.closest('[data-act]')
   if (!btn) return
   const act = btn.dataset.act
@@ -5216,15 +5570,30 @@ admEl.body.addEventListener('click', (e) => {
   else if (act === 'open-verifikasi') admOpenExisting('btn-open-verifikasi')
   else if (act === 'open-sejarah') admOpenExisting('btn-open-sejarah-islam')
   else if (act === 'open-galeri') admOpenExisting('btn-open-galeri-dunia')
+  else if (act === 'add-pengurus') admOpenPengurusForm(null)
+  else if (act === 'assign') admOpenPengurusForm(btn.dataset.mid)
+  else if (act === 'cancel-pengurus') admLoadPengurus()
+  else if (act === 'mgr-del') admDeleteManager(btn.dataset.m, btn.dataset.u)
+  else if (act === 'del-event') admDeleteSimple('masjid_events', btn.dataset.id, 'kegiatan ini', admLoadEvents, admState.events)
+  else if (act === 'del-ann') admDeleteSimple('masjid_announcements', btn.dataset.id, 'pengumuman ini', admLoadAnn, admState.ann)
+})
+admEl.body.addEventListener('change', (e) => {
+  const sel = e.target.closest('.adm-role-select')
+  if (sel) admChangeRole(sel.dataset.m, sel.dataset.u, sel.value)
 })
 admEl.body.addEventListener('input', (e) => {
   if (e.target.id !== 'adm-search') return
-  if (admState.tab === 'pengguna') admRenderUsers()
+  const t = admState.tab
+  if (t === 'pengguna') admRenderUsers()
+  else if (t === 'pengurus') admRenderPengurusList()
+  else if (t === 'kegiatan') admRenderEvents()
+  else if (t === 'pengumuman') admRenderAnn()
   else admRenderList()
 })
 admEl.body.addEventListener('submit', (e) => {
   e.preventDefault()
   if (e.target.id === 'adm-form') admSubmitForm()
+  else if (e.target.id === 'adm-pengurus-form') admSubmitPengurus()
 })
 
 document.getElementById('adm-back').addEventListener('click', () => {
