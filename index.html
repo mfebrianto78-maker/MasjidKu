@@ -804,6 +804,66 @@ button.adm-stat{cursor:pointer;}
 .adm-skip{color:#92400e;font-weight:700;}
 .adm-bad{color:#991b1b;font-weight:700;}
 .adm-mini{font-size:12px;line-height:1.5;color:rgba(27,36,32,0.7);margin:2px 0 0;word-break:break-word;}
+
+/* ---- Koleksi (Wallpaper & Infografis) ---- */
+.koleksi-card{
+  width:100%;margin-top:16px;border:1px solid rgba(212,169,74,0.55);border-radius:22px;padding:16px 18px;
+  display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:var(--brand-dark);
+  background:linear-gradient(135deg,#FFF9E8,#FBEFC9);box-shadow:0 6px 16px rgba(212,169,74,0.18);
+  -webkit-tap-highlight-color:transparent;
+}
+.koleksi-card:active{transform:scale(0.985);}
+.koleksi-card-icon{width:56px;height:56px;border-radius:16px;background:var(--brand);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.koleksi-card-text{flex:1;display:flex;flex-direction:column;min-width:0;}
+.koleksi-card-text b{font-size:18px;font-weight:800;line-height:1.2;}
+.koleksi-card-text small{font-size:14px;margin-top:3px;color:rgba(27,36,32,0.75);line-height:1.35;}
+.koleksi-card-cta{background:var(--brand);color:#fff;font-size:15px;font-weight:800;padding:12px 18px;border-radius:999px;}
+
+.kol-shell{padding:40px 20px 28px;}
+.kol-tabs{display:flex;gap:8px;margin-top:14px;}
+.kol-tab{
+  flex:1;border:1px solid var(--border);background:#fff;color:var(--brand-dark);border-radius:14px;
+  padding:13px 8px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;
+}
+.kol-tab.active{background:var(--brand);color:#fff;border-color:var(--brand);}
+.kol-chips{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none;}
+.kol-chips::-webkit-scrollbar{display:none;}
+.kol-chip{
+  flex-shrink:0;border:1px solid var(--border);background:#fff;color:var(--brand-dark);border-radius:999px;
+  padding:9px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;
+}
+.kol-chip.active{background:var(--gold);border-color:var(--gold);color:var(--brand-dark);}
+.kol-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+.kol-tile{
+  position:relative;border:none;padding:0;border-radius:16px;overflow:hidden;background:#E3ECE7;cursor:pointer;
+  aspect-ratio:9/16;display:block;-webkit-tap-highlight-color:transparent;
+}
+.kol-tile.infografis{aspect-ratio:3/4;}
+.kol-tile img{width:100%;height:100%;object-fit:cover;display:block;}
+.kol-tile-cap{
+  position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,0.62));
+  color:#fff;font-size:12px;font-weight:700;text-align:left;line-height:1.3;
+}
+.kol-viewer{position:fixed;inset:0;z-index:50;background:rgba(7,22,16,0.96);display:flex;flex-direction:column;}
+.kol-viewer[hidden]{display:none;}
+.kol-viewer-top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;color:#fff;}
+.kol-viewer-top button{border:none;background:rgba(255,255,255,0.14);color:#fff;width:44px;height:44px;border-radius:50%;font-size:18px;cursor:pointer;flex-shrink:0;}
+.kol-viewer-top span{font-size:15px;font-weight:800;line-height:1.3;overflow:hidden;}
+.kol-viewer-body{
+  flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;
+  touch-action:pan-x pan-y pinch-zoom;position:relative;
+}
+.kol-viewer-body img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
+.kol-viewer-body.info{align-items:flex-start;justify-content:flex-start;}
+.kol-viewer-body.info img{width:100%;max-width:none;max-height:none;height:auto;}
+.kol-viewer-body.info.zoomed img{width:220%;}
+.kol-viewer-body p{color:#fff;opacity:0.8;position:absolute;top:40%;left:0;right:0;text-align:center;margin:0;}
+.kol-viewer-bottom{display:flex;gap:10px;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));}
+.kol-viewer-bottom button{flex:1;border:none;border-radius:16px;padding:16px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;}
+.kol-viewer-bottom button[hidden]{display:none;}
+#kol-download{background:var(--gold);color:var(--brand-dark);}
+#kol-zoom{background:rgba(255,255,255,0.14);color:#fff;flex:0 0 auto;padding:16px 18px;}
+.adm-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#E3ECE7;flex-shrink:0;}
 </style>
 </head>
 <body>
@@ -913,6 +973,12 @@ button.adm-stat{cursor:pointer;}
         <span class="asma-card-arti" id="asma-today-arti"></span>
       </button>
 
+      <button class="koleksi-card" id="btn-open-koleksi" type="button" aria-label="Buka Koleksi Wallpaper dan Infografis">
+        <span class="koleksi-card-icon" aria-hidden="true">🖼️</span>
+        <span class="koleksi-card-text"><b>Koleksi</b><small>Wallpaper dan infografis islami, bisa diunduh</small></span>
+        <span class="koleksi-card-cta">Lihat</span>
+      </button>
+
       <div class="quote-card">
         "Sesungguhnya yang memakmurkan masjid-masjid Allah hanyalah orang-orang yang beriman
         kepada Allah dan hari akhir..."
@@ -943,6 +1009,10 @@ button.adm-stat{cursor:pointer;}
         <button class="feature-item" data-nav="masjid">
           <span class="feature-icon"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 9.5h16M8 3v4M16 3v4"/></svg></span>
           Kegiatan
+        </button>
+        <button class="feature-item" id="btn-open-koleksi-grid" type="button">
+          <span class="feature-icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3.5 3.5 3-3 5 4.5"/></svg></span>
+          Koleksi
         </button>
       </div>
 
@@ -1550,10 +1620,35 @@ button.adm-stat{cursor:pointer;}
       <button class="adm-tab" type="button" data-adm="doa">Doa</button>
       <button class="adm-tab" type="button" data-adm="belajar">Belajar</button>
       <button class="adm-tab" type="button" data-adm="ceramah">Ceramah</button>
+      <button class="adm-tab" type="button" data-adm="koleksi">Koleksi</button>
       <button class="adm-tab" type="button" data-adm="kurasi">Kurasi</button>
       <button class="adm-tab" type="button" data-adm="pengguna">Pengguna</button>
     </div>
     <div id="adm-body"></div>
+  </div>
+</section>
+
+<section id="screen-koleksi" class="screen">
+  <div class="app-shell kol-shell">
+    <button class="back-btn" id="kol-back" type="button">‹ Kembali</button>
+    <h1 class="page-title">Koleksi</h1>
+    <p class="muted">Wallpaper dan infografis islami untuk Anda unduh.</p>
+    <div class="kol-tabs" id="kol-tabs">
+      <button class="kol-tab active" type="button" data-ktype="wallpaper">Wallpaper</button>
+      <button class="kol-tab" type="button" data-ktype="infografis">Infografis</button>
+    </div>
+    <div class="kol-chips" id="kol-chips"></div>
+    <div class="kol-grid" id="kol-grid"></div>
+    <p class="muted center" id="kol-status" style="margin-top:16px;"></p>
+    <button class="btn-secondary" id="kol-more" type="button" hidden style="width:100%;margin-top:12px;">Muat lebih banyak</button>
+  </div>
+  <div class="kol-viewer" id="kol-viewer" hidden>
+    <div class="kol-viewer-top"><button id="kol-close" type="button" aria-label="Tutup">✕</button><span id="kol-v-title"></span></div>
+    <div class="kol-viewer-body" id="kol-v-body"><img id="kol-v-img" alt="" /><p id="kol-v-loading">Memuat gambar...</p></div>
+    <div class="kol-viewer-bottom">
+      <button id="kol-zoom" type="button" hidden>🔍 Perbesar</button>
+      <button id="kol-download" type="button">⬇ Unduh</button>
+    </div>
   </div>
 </section>
 
@@ -4850,6 +4945,233 @@ renderAsmaToday()
 
 
 // ============================================================
+// ===== Koleksi: Wallpaper & Infografis ======================
+// ============================================================
+const KOL_BUCKET = 'koleksi'
+const KOL_PAGE = 24
+const kolState = { type: 'wallpaper', category: '', items: [], page: 0, done: false, loading: false, token: 0, cats: [], current: null }
+const kolEl = {
+  tabs: document.querySelectorAll('#kol-tabs .kol-tab'),
+  chips: document.getElementById('kol-chips'),
+  grid: document.getElementById('kol-grid'),
+  status: document.getElementById('kol-status'),
+  more: document.getElementById('kol-more'),
+  viewer: document.getElementById('kol-viewer'),
+  vBody: document.getElementById('kol-v-body'),
+  vImg: document.getElementById('kol-v-img'),
+  vTitle: document.getElementById('kol-v-title'),
+  vLoading: document.getElementById('kol-v-loading'),
+  zoom: document.getElementById('kol-zoom'),
+  download: document.getElementById('kol-download')
+}
+
+function kolUrl(path) { return supabase.storage.from(KOL_BUCKET).getPublicUrl(path).data.publicUrl }
+function kolFmtSize(n) {
+  if (!n) return ''
+  return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'
+}
+function kolSlug(s) {
+  return String(s || 'koleksi').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'koleksi'
+}
+
+// ----- Kompres gambar di HP admin sebelum diunggah -----
+async function kolLoadBitmap(file) {
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }) } catch (e) { /* coba cara lain */ }
+  }
+  return await new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img) }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Gambar tidak bisa dibaca. Gunakan format JPG, PNG, atau WebP.')) }
+    img.src = url
+  })
+}
+function kolToBlob(canvas, type, quality) {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality))
+}
+async function kolCompress(file, type) {
+  const lim = type === 'infografis' ? { long: 8000, short: 1800, q: 0.85 } : { long: 3200, short: 1440, q: 0.82 }
+  const bmp = await kolLoadBitmap(file)
+  const w0 = bmp.width || bmp.naturalWidth
+  const h0 = bmp.height || bmp.naturalHeight
+  if (!w0 || !h0) throw new Error('Ukuran gambar tidak terbaca.')
+  const scale = Math.min(1, lim.long / Math.max(w0, h0), lim.short / Math.min(w0, h0))
+  const w = Math.max(1, Math.round(w0 * scale))
+  const hh = Math.max(1, Math.round(h0 * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = hh
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, w, hh)
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(bmp, 0, 0, w, hh)
+  let blob = await kolToBlob(canvas, 'image/jpeg', lim.q)
+  if (!blob) throw new Error('Gagal mengompres gambar.')
+  // Bila file asli sudah JPG, ukurannya sudah pas, dan lebih kecil, pakai file asli
+  if (scale === 1 && file.type === 'image/jpeg' && file.size <= blob.size) blob = file
+
+  const tw = Math.min(480, w)
+  const th = Math.max(1, Math.round(hh * tw / w))
+  const tc = document.createElement('canvas')
+  tc.width = tw
+  tc.height = th
+  const tctx = tc.getContext('2d')
+  tctx.fillStyle = '#ffffff'
+  tctx.fillRect(0, 0, tw, th)
+  tctx.imageSmoothingQuality = 'high'
+  tctx.drawImage(bmp, 0, 0, tw, th)
+  let thumb = await kolToBlob(tc, 'image/webp', 0.72)
+  let thumbExt = 'webp'
+  if (!thumb || thumb.type !== 'image/webp') { thumb = await kolToBlob(tc, 'image/jpeg', 0.75); thumbExt = 'jpg' }
+  if (!thumb) throw new Error('Gagal membuat gambar kecil.')
+  if (bmp.close) bmp.close()
+  return { blob, thumb, thumbExt, width: w, height: hh, originalSize: file.size, size: blob.size }
+}
+
+// ----- Layar Koleksi untuk pengguna -----
+function kolRenderChips() {
+  kolEl.chips.innerHTML = ['', ...kolState.cats].map((c) =>
+    `<button class="kol-chip ${kolState.category === c ? 'active' : ''}" type="button" data-kcat="${escapeHtml(c)}">${c ? escapeHtml(c) : 'Semua'}</button>`).join('')
+  kolEl.chips.hidden = kolState.cats.length === 0
+}
+
+async function kolLoadCats() {
+  const token = kolState.token
+  const { data } = await supabase.from('koleksi_media').select('category').eq('type', kolState.type).limit(1000)
+  if (token !== kolState.token) return
+  kolState.cats = [...new Set((data || []).map((r) => r.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'))
+  kolRenderChips()
+}
+
+async function kolLoad(reset) {
+  if (reset) {
+    kolState.token += 1
+    kolState.items = []
+    kolState.page = 0
+    kolState.done = false
+    kolState.loading = false
+    kolEl.grid.innerHTML = ''
+  }
+  if (kolState.loading || kolState.done) return
+  kolState.loading = true
+  const token = kolState.token
+  kolEl.status.textContent = 'Memuat...'
+  kolEl.more.hidden = true
+  let q = supabase.from('koleksi_media')
+    .select('id,type,title,category,image_path,thumb_path,width,height,size_bytes')
+    .eq('type', kolState.type)
+    .order('created_at', { ascending: false })
+    .range(kolState.page * KOL_PAGE, kolState.page * KOL_PAGE + KOL_PAGE - 1)
+  if (kolState.category) q = q.eq('category', kolState.category)
+  const { data, error } = await q
+  if (token !== kolState.token) return
+  kolState.loading = false
+  if (error) {
+    kolEl.status.textContent = 'Gagal memuat koleksi. Periksa koneksi internet lalu coba lagi.'
+    kolEl.more.hidden = false
+    kolEl.more.textContent = 'Coba lagi'
+    return
+  }
+  const rows = data || []
+  kolState.items = kolState.items.concat(rows)
+  kolState.page += 1
+  if (rows.length < KOL_PAGE) kolState.done = true
+  kolEl.grid.insertAdjacentHTML('beforeend', rows.map((r) => `
+    <button class="kol-tile ${r.type}" type="button" data-kid="${escapeHtml(String(r.id))}">
+      <img src="${escapeHtml(kolUrl(r.thumb_path))}" alt="${escapeHtml(r.title)}" loading="lazy" />
+      <span class="kol-tile-cap">${escapeHtml(r.title)}</span>
+    </button>`).join(''))
+  kolEl.status.textContent = kolState.items.length ? '' : (kolState.category ? 'Belum ada koleksi di kategori ini.' : 'Belum ada koleksi. Nantikan koleksi terbaru dari kami.')
+  kolEl.more.hidden = kolState.done
+  kolEl.more.textContent = 'Muat lebih banyak'
+}
+
+function kolSetType(type) {
+  kolState.type = type
+  kolState.category = ''
+  kolState.cats = []
+  kolEl.tabs.forEach((b) => b.classList.toggle('active', b.dataset.ktype === type))
+  kolRenderChips()
+  kolLoad(true)
+  kolLoadCats()
+}
+
+function kolOpenViewer(item) {
+  kolState.current = item
+  const info = item.type === 'infografis'
+  kolEl.vBody.classList.toggle('info', info)
+  kolEl.vBody.classList.remove('zoomed')
+  kolEl.zoom.hidden = !info
+  kolEl.zoom.textContent = '🔍 Perbesar'
+  kolEl.vTitle.textContent = item.title
+  kolEl.vLoading.hidden = false
+  kolEl.vImg.onload = () => { kolEl.vLoading.hidden = true }
+  kolEl.vImg.onerror = () => { kolEl.vLoading.textContent = 'Gambar gagal dimuat. Periksa koneksi internet.' }
+  kolEl.vLoading.textContent = 'Memuat gambar...'
+  kolEl.vImg.alt = item.title
+  kolEl.vImg.src = kolUrl(item.image_path)
+  kolEl.download.textContent = '⬇ Unduh' + (item.size_bytes ? ' (' + kolFmtSize(item.size_bytes) + ')' : '')
+  kolEl.vBody.scrollTop = 0
+  kolEl.viewer.hidden = false
+}
+function kolCloseViewer() {
+  kolEl.viewer.hidden = true
+  kolEl.vImg.removeAttribute('src')
+  kolState.current = null
+}
+
+function kolDownload() {
+  const item = kolState.current
+  if (!item) return
+  // "?download=" membuat Supabase mengirim gambar sebagai unduhan, di browser maupun aplikasi Android
+  const url = kolUrl(item.image_path) + '?download=' + encodeURIComponent('MasjidKu-' + kolSlug(item.title) + '.jpg')
+  const a = document.createElement('a')
+  a.href = url
+  a.rel = 'noopener'
+  a.style.display = 'none'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  const old = kolEl.download.textContent
+  kolEl.download.textContent = 'Mengunduh...'
+  setTimeout(() => { kolEl.download.textContent = old }, 2500)
+}
+
+kolEl.tabs.forEach((b) => b.addEventListener('click', () => kolSetType(b.dataset.ktype)))
+kolEl.chips.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-kcat]')
+  if (!c) return
+  kolState.category = c.dataset.kcat
+  kolRenderChips()
+  kolLoad(true)
+})
+kolEl.grid.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-kid]')
+  if (!t) return
+  const item = kolState.items.find((r) => String(r.id) === t.dataset.kid)
+  if (item) kolOpenViewer(item)
+})
+kolEl.more.addEventListener('click', () => { kolLoad(false) })
+document.getElementById('kol-close').addEventListener('click', kolCloseViewer)
+kolEl.zoom.addEventListener('click', () => {
+  const z = kolEl.vBody.classList.toggle('zoomed')
+  kolEl.zoom.textContent = z ? '🔍 Perkecil' : '🔍 Perbesar'
+})
+kolEl.download.addEventListener('click', kolDownload)
+function kolOpenScreen() {
+  showScreen('koleksi')
+  kolSetType(kolState.type)
+  window.scrollTo(0, 0)
+}
+const kolBtnCard = document.getElementById('btn-open-koleksi')
+const kolBtnGrid = document.getElementById('btn-open-koleksi-grid')
+if (kolBtnCard) kolBtnCard.addEventListener('click', kolOpenScreen)
+if (kolBtnGrid) kolBtnGrid.addEventListener('click', kolOpenScreen)
+document.getElementById('kol-back').addEventListener('click', () => { kolCloseViewer(); showScreen('app') })
+
+// ============================================================
 // ===== Dashboard Admin (khusus akun admin) ==================
 // ============================================================
 const ADM_CONFIG = {
@@ -4946,6 +5268,7 @@ function admSetTab(tab) {
   if (tab === 'ringkasan') admRenderRingkasan()
   else if (tab === 'masjid') admRenderMasjid()
   else if (tab === 'kurasi') admRenderKurasi()
+  else if (tab === 'koleksi') admLoadKoleksi()
   else if (tab === 'pengurus') admLoadPengurus('daftar')
   else if (tab === 'kegiatan') admLoadEvents()
   else if (tab === 'pengumuman') admLoadAnn()
@@ -4986,7 +5309,7 @@ async function admRenderRingkasan() {
   const token = admToken
   admEl.body.innerHTML = '<div class="empty-state">Memuat ringkasan...</div>'
   const today = admToday()
-  const [masjid, pending, verified, noMgr, users, admins, mgrs, evUp, evAll, ann, gal, doa, belajar, ceramah, sejarah, galeri] = await Promise.all([
+  const [masjid, pending, verified, noMgr, users, admins, mgrs, evUp, evAll, ann, gal, doa, belajar, ceramah, sejarah, galeri, kolW, kolI] = await Promise.all([
     admCount('masjids'),
     admCount('masjids', (q) => q.eq('verification_status', 'pending')),
     admCount('masjids', (q) => q.eq('verification_status', 'verified')),
@@ -5002,7 +5325,9 @@ async function admRenderRingkasan() {
     admCount('learning_contents'),
     admCount('ceramah_videos'),
     admCount('sejarah_islam'),
-    admCount('galeri_masjid_dunia')
+    admCount('galeri_masjid_dunia'),
+    admCount('koleksi_media', (q) => q.eq('type', 'wallpaper')),
+    admCount('koleksi_media', (q) => q.eq('type', 'infografis'))
   ])
   if (token !== admToken) return
   admEl.body.innerHTML = `
@@ -5033,6 +5358,8 @@ async function admRenderRingkasan() {
       ${admStat(ceramah, 'Video Ceramah', 'ceramah')}
       ${admStat(sejarah, 'Cerita Sejarah Islam', 'kurasi')}
       ${admStat(galeri, 'Galeri Masjid Dunia', 'kurasi')}
+      ${admStat(kolW, 'Wallpaper', 'koleksi')}
+      ${admStat(kolI, 'Infografis', 'koleksi')}
     </div>
     <p class="muted adm-hint" style="margin-top:14px;">Kotak berwarna kuning perlu perhatian. Ketuk kotak mana pun untuk membuka bagian pengelolaannya. Tanda "—" berarti datanya belum bisa dibaca (periksa izin di Supabase).</p>`
 }
@@ -5389,6 +5716,215 @@ async function admImportSave() {
   await admLoadCrud('doa')
 }
 
+// ----- Koleksi (Wallpaper & Infografis) -----
+admState.kol = []
+admState.kFilter = 'all'
+const ADM_KOL_TYPES = { wallpaper: 'Wallpaper', infografis: 'Infografis' }
+
+function admKolErr(error) {
+  const msg = error.message || 'terjadi kesalahan'
+  const hint = /does not exist|schema cache|relation/i.test(msg)
+    ? 'Tabel Koleksi belum dibuat. Jalankan file supabase-koleksi.sql di Supabase.'
+    : 'Kalau ini soal izin akses, jalankan file supabase-koleksi.sql di Supabase.'
+  return '<div class="empty-state tall">Gagal memuat: ' + escapeHtml(msg) + '<br><small>' + hint + '</small></div>'
+}
+
+async function admLoadKoleksi() {
+  const token = admToken
+  admEl.body.innerHTML = '<div class="empty-state">Memuat koleksi...</div>'
+  const { data, error } = await supabase.from('koleksi_media').select('*').order('created_at', { ascending: false }).limit(1000)
+  if (token !== admToken) return
+  if (error) { admEl.body.innerHTML = admKolErr(error); return }
+  admState.kol = data || []
+  const flash = admState.flash
+  admState.flash = ''
+  const f = admState.kFilter
+  admEl.body.innerHTML = `
+    ${flash ? '<p class="adm-flash">' + escapeHtml(flash) + '</p>' : ''}
+    <button class="btn-primary" type="button" data-act="kol-upload" style="margin-top:16px;">+ Unggah Koleksi</button>
+    <div class="adm-sub">
+      <button class="adm-tab ${f === 'all' ? 'active' : ''}" type="button" data-kfilter="all">Semua</button>
+      <button class="adm-tab ${f === 'wallpaper' ? 'active' : ''}" type="button" data-kfilter="wallpaper">Wallpaper</button>
+      <button class="adm-tab ${f === 'infografis' ? 'active' : ''}" type="button" data-kfilter="infografis">Infografis</button>
+    </div>
+    <input id="adm-search" class="search-input" placeholder="Cari judul atau kategori..." style="margin-top:12px;" />
+    <p class="muted adm-count" id="adm-count"></p>
+    <div class="manage-list" id="adm-list"></div>`
+  admRenderKoleksi()
+}
+
+function admRenderKoleksi() {
+  const kw = (document.getElementById('adm-search').value || '').trim().toLowerCase()
+  const f = admState.kFilter
+  const rows = admState.kol.filter((r) => (f === 'all' || r.type === f) &&
+    (!kw || String(r.title || '').toLowerCase().includes(kw) || String(r.category || '').toLowerCase().includes(kw)))
+  const total = rows.reduce((s, r) => s + (Number(r.size_bytes) || 0), 0)
+  document.getElementById('adm-count').textContent = rows.length + ' gambar' + (total ? ' · ' + kolFmtSize(total) : '')
+  document.getElementById('adm-list').innerHTML = rows.length
+    ? rows.map((r) => `
+      <div class="adm-item">
+        <div class="adm-item-row">
+          <img class="adm-thumb" src="${escapeHtml(kolUrl(r.thumb_path))}" alt="" loading="lazy" />
+          <div class="adm-item-main"><b>${escapeHtml(r.title)}</b>
+            <small>${escapeHtml(ADM_KOL_TYPES[r.type] || r.type)}${r.category ? ' · ' + escapeHtml(r.category) : ''}</small>
+            <small>${r.width && r.height ? r.width + '×' + r.height : ''}${r.size_bytes ? ' · ' + kolFmtSize(r.size_bytes) : ''}</small></div>
+        </div>
+        <div class="adm-item-actions">
+          <button class="adm-btn" type="button" data-act="kol-edit" data-id="${escapeHtml(String(r.id))}">✏️ Edit</button>
+          <button class="adm-btn danger" type="button" data-act="kol-del" data-id="${escapeHtml(String(r.id))}">🗑️ Hapus</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty-state">Belum ada koleksi.</div>'
+}
+
+function admOpenKolUpload() {
+  const cats = [...new Set(admState.kol.map((r) => r.category).filter(Boolean))]
+  admEl.body.innerHTML = `
+    <h2 style="font-size:17px;font-weight:800;margin:18px 0 0;">Unggah Koleksi</h2>
+    <form id="adm-kol-form" class="manage-form" autocomplete="off">
+      <label class="adm-label" for="adm-kol-type">Jenis *</label>
+      <select id="adm-kol-type"><option value="wallpaper">Wallpaper</option><option value="infografis">Infografis</option></select>
+      <label class="adm-label" for="adm-kol-cat">Kategori *</label>
+      <input id="adm-kol-cat" type="text" list="adm-kol-cats" placeholder="mis. Kaligrafi, Masjid, Doa Harian" />
+      <datalist id="adm-kol-cats">${cats.map((c) => '<option value="' + escapeHtml(c) + '"></option>').join('')}</datalist>
+      <label class="adm-label" for="adm-kol-files">Pilih gambar *</label>
+      <input id="adm-kol-files" type="file" accept="image/*" multiple />
+      <p class="adm-hint">Boleh memilih banyak gambar sekaligus. Gambar dikecilkan dan dikompres otomatis sebelum diunggah. Judul diambil dari nama file dan bisa diubah nanti. Ukuran yang ideal: wallpaper 1080×2400 (tegak), infografis lebar minimal 1080.</p>
+      <div id="adm-kol-progress" class="manage-list" style="margin-top:12px;"></div>
+      <p id="adm-form-error" class="auth-error" role="alert" hidden></p>
+      <div id="adm-kol-buttons" style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-secondary" data-act="kol-cancel">Batal</button>
+        <button type="submit" class="btn-primary" id="adm-save" style="flex:1;">Unggah</button>
+      </div>
+    </form>`
+  window.scrollTo(0, 0)
+}
+
+function admKolTitle(name) {
+  const t = String(name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
+  return admClean(t).slice(0, 80) || 'Tanpa judul'
+}
+
+async function admKolUploadOne(file, type, category) {
+  const comp = await kolCompress(file, type)
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+  const base = type + '/' + id
+  const imgPath = base + '.jpg'
+  const thumbPath = base + '-thumb.' + comp.thumbExt
+  const store = supabase.storage.from(KOL_BUCKET)
+  const up1 = await store.upload(imgPath, comp.blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false })
+  if (up1.error) throw up1.error
+  const up2 = await store.upload(thumbPath, comp.thumb, { contentType: comp.thumb.type || 'image/jpeg', cacheControl: '31536000', upsert: false })
+  if (up2.error) { await store.remove([imgPath]); throw up2.error }
+  const ins = await supabase.from('koleksi_media').insert({
+    type, title: admKolTitle(file.name), category: category || null,
+    image_path: imgPath, thumb_path: thumbPath, width: comp.width, height: comp.height, size_bytes: comp.size
+  }).select('id')
+  if (ins.error || !ins.data || !ins.data.length) {
+    await store.remove([imgPath, thumbPath])
+    throw ins.error || new Error('Data tidak tersimpan (izin admin di Supabase belum diatur).')
+  }
+  return comp
+}
+
+async function admSubmitKolUpload() {
+  const errEl = document.getElementById('adm-form-error')
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false }
+  errEl.hidden = true
+  const type = document.getElementById('adm-kol-type').value
+  const category = admClean(document.getElementById('adm-kol-cat').value)
+  const files = [...document.getElementById('adm-kol-files').files]
+  if (!category) return fail('Kategori wajib diisi.')
+  if (!files.length) return fail('Pilih minimal satu gambar.')
+  const tooBig = files.find((f) => f.size > 30 * 1048576)
+  if (tooBig) return fail('"' + tooBig.name + '" terlalu besar (maksimal 30 MB per gambar).')
+  const saveBtn = document.getElementById('adm-save')
+  saveBtn.disabled = true
+  saveBtn.textContent = 'Mengunggah...'
+  const box = document.getElementById('adm-kol-progress')
+  box.innerHTML = files.map((f, i) => `<div class="adm-item"><div class="adm-item-main"><b>${escapeHtml(f.name)}</b><small id="adm-kol-st-${i}">Menunggu...</small></div></div>`).join('')
+  let ok = 0
+  let failed = 0
+  let before = 0
+  let after = 0
+  for (let i = 0; i < files.length; i++) {
+    const st = document.getElementById('adm-kol-st-' + i)
+    st.textContent = 'Mengompres dan mengunggah...'
+    try {
+      const comp = await admKolUploadOne(files[i], type, category)
+      ok += 1
+      before += comp.originalSize
+      after += comp.size
+      const saved = comp.originalSize > 0 ? Math.max(0, Math.round((1 - comp.size / comp.originalSize) * 100)) : 0
+      st.textContent = '✅ ' + kolFmtSize(comp.originalSize) + ' → ' + kolFmtSize(comp.size) + (saved ? ' (hemat ' + saved + '%)' : '')
+    } catch (e) {
+      failed += 1
+      st.textContent = '❌ ' + admWriteHint(e)
+    }
+  }
+  const saving = before > after ? ' Hemat ' + kolFmtSize(before - after) + ' penyimpanan.' : ''
+  admState.flash = ok + ' gambar berhasil diunggah.' + saving + (failed ? ' ' + failed + ' gagal.' : '')
+  if (!failed) { admToken += 1; await admLoadKoleksi(); return }
+  document.getElementById('adm-kol-buttons').innerHTML = '<button type="button" class="btn-primary" data-act="kol-done" style="flex:1;">Selesai</button>'
+}
+
+function admOpenKolEdit(id) {
+  const row = admState.kol.find((r) => String(r.id) === String(id))
+  if (!row) return
+  admState.kolEditId = row.id
+  const cats = [...new Set(admState.kol.map((r) => r.category).filter(Boolean))]
+  admEl.body.innerHTML = `
+    <h2 style="font-size:17px;font-weight:800;margin:18px 0 0;">Ubah Koleksi</h2>
+    <form id="adm-kol-edit-form" class="manage-form" autocomplete="off">
+      <img src="${escapeHtml(kolUrl(row.thumb_path))}" alt="" style="width:120px;border-radius:12px;margin-top:12px;display:block;" />
+      <label class="adm-label" for="adm-ke-title">Judul *</label>
+      <input id="adm-ke-title" type="text" />
+      <label class="adm-label" for="adm-ke-cat">Kategori *</label>
+      <input id="adm-ke-cat" type="text" list="adm-ke-cats" />
+      <datalist id="adm-ke-cats">${cats.map((c) => '<option value="' + escapeHtml(c) + '"></option>').join('')}</datalist>
+      <p id="adm-form-error" class="auth-error" role="alert" hidden></p>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-secondary" data-act="kol-cancel">Batal</button>
+        <button type="submit" class="btn-primary" id="adm-save" style="flex:1;">Simpan</button>
+      </div>
+    </form>`
+  document.getElementById('adm-ke-title').value = row.title || ''
+  document.getElementById('adm-ke-cat').value = row.category || ''
+  window.scrollTo(0, 0)
+}
+
+async function admSubmitKolEdit() {
+  const errEl = document.getElementById('adm-form-error')
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false }
+  errEl.hidden = true
+  const title = admClean(document.getElementById('adm-ke-title').value)
+  const category = admClean(document.getElementById('adm-ke-cat').value)
+  if (!title) return fail('Judul wajib diisi.')
+  if (!category) return fail('Kategori wajib diisi.')
+  const saveBtn = document.getElementById('adm-save')
+  saveBtn.disabled = true
+  const { data, error } = await supabase.from('koleksi_media').update({ title, category }).eq('id', admState.kolEditId).select('id')
+  saveBtn.disabled = false
+  if (error) return fail('Gagal menyimpan: ' + admWriteHint(error))
+  if (!data || !data.length) return fail('Tidak ada perubahan yang tersimpan. Kemungkinan izin admin di Supabase belum diatur.')
+  admState.flash = 'Perubahan berhasil disimpan.'
+  admToken += 1
+  await admLoadKoleksi()
+}
+
+async function admDeleteKol(id) {
+  const row = admState.kol.find((r) => String(r.id) === String(id))
+  if (!row) return
+  if (!confirm('Hapus "' + row.title + '"? Gambar akan hilang dari Koleksi dan tidak bisa dikembalikan.')) return
+  const { data, error } = await supabase.from('koleksi_media').delete().eq('id', row.id).select('id')
+  if (error) { alert('Gagal menghapus: ' + admWriteHint(error)); return }
+  if (!data || !data.length) { alert('Tidak ada data yang terhapus. Kemungkinan izin admin di Supabase belum diatur.'); return }
+  try { await supabase.storage.from(KOL_BUCKET).remove([row.image_path, row.thumb_path]) } catch (e) { /* abaikan */ }
+  admState.flash = 'Gambar berhasil dihapus.'
+  admToken += 1
+  await admLoadKoleksi()
+}
+
 // ----- Pengguna -----
 async function admLoadUsers() {
   const token = admToken
@@ -5735,6 +6271,13 @@ admEl.tabs.forEach((b) => b.addEventListener('click', () => admSetTab(b.dataset.
 admEl.body.addEventListener('click', (e) => {
   const go = e.target.closest('[data-go]')
   if (go) { admSetTab(go.dataset.go); return }
+  const kf = e.target.closest('[data-kfilter]')
+  if (kf) {
+    admState.kFilter = kf.dataset.kfilter
+    document.querySelectorAll('[data-kfilter]').forEach((b) => b.classList.toggle('active', b === kf))
+    admRenderKoleksi()
+    return
+  }
   const pv = e.target.closest('[data-pview]')
   if (pv) {
     admState.pView = pv.dataset.pview
@@ -5771,6 +6314,10 @@ admEl.body.addEventListener('click', (e) => {
   else if (act === 'import-back') admOpenImport(true)
   else if (act === 'import-save') admImportSave()
   else if (act === 'cancel-import') admLoadCrud('doa')
+  else if (act === 'kol-upload') admOpenKolUpload()
+  else if (act === 'kol-edit') admOpenKolEdit(btn.dataset.id)
+  else if (act === 'kol-del') admDeleteKol(btn.dataset.id)
+  else if (act === 'kol-cancel' || act === 'kol-done') { admToken += 1; admLoadKoleksi() }
 })
 admEl.body.addEventListener('change', (e) => {
   const sel = e.target.closest('.adm-role-select')
@@ -5783,12 +6330,15 @@ admEl.body.addEventListener('input', (e) => {
   else if (t === 'pengurus') admRenderPengurusList()
   else if (t === 'kegiatan') admRenderEvents()
   else if (t === 'pengumuman') admRenderAnn()
+  else if (t === 'koleksi') admRenderKoleksi()
   else admRenderList()
 })
 admEl.body.addEventListener('submit', (e) => {
   e.preventDefault()
   if (e.target.id === 'adm-form') admSubmitForm()
   else if (e.target.id === 'adm-pengurus-form') admSubmitPengurus()
+  else if (e.target.id === 'adm-kol-form') admSubmitKolUpload()
+  else if (e.target.id === 'adm-kol-edit-form') admSubmitKolEdit()
 })
 
 document.getElementById('adm-back').addEventListener('click', () => {
