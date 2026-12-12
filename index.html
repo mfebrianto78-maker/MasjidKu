@@ -794,6 +794,16 @@ button.adm-stat{cursor:pointer;}
   font-family:inherit;background:#fff;color:var(--brand-dark);
 }
 .adm-item-text{font-size:13px;line-height:1.45;color:rgba(27,36,32,0.75);margin:0;word-break:break-word;}
+
+.adm-pre{
+  background:#F4F6F5;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;line-height:1.55;
+  white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;margin:8px 0 0;font-family:inherit;color:rgba(27,36,32,0.85);
+}
+.adm-summary{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.7;}
+.adm-ok{color:#166534;font-weight:700;}
+.adm-skip{color:#92400e;font-weight:700;}
+.adm-bad{color:#991b1b;font-weight:700;}
+.adm-mini{font-size:12px;line-height:1.5;color:rgba(27,36,32,0.7);margin:2px 0 0;word-break:break-word;}
 </style>
 </head>
 <body>
@@ -5080,6 +5090,7 @@ async function admLoadCrud(key) {
   admEl.body.innerHTML = `
     ${flash ? '<p class="adm-flash">' + escapeHtml(flash) + '</p>' : ''}
     <button class="btn-primary" type="button" data-act="add" style="margin-top:16px;">+ Tambah ${escapeHtml(cfg.label)}</button>
+    ${key === 'doa' ? '<button class="btn-secondary" type="button" data-act="import-doa" style="margin-top:10px;width:100%;">📥 Impor Banyak Doa</button>' : ''}
     <input id="adm-search" class="search-input" placeholder="Cari ${escapeHtml(cfg.label.toLowerCase())}..." style="margin-top:12px;" />
     <p class="muted adm-count" id="adm-count"></p>
     <div class="manage-list" id="adm-list"></div>`
@@ -5152,7 +5163,7 @@ async function admSubmitForm() {
       v = raw === '' ? null : Number(raw)
       if (v !== null && !Number.isFinite(v)) return fail('Kolom "' + f.label + '" harus berupa angka.')
     } else {
-      v = raw === '' ? null : raw
+      v = raw === '' ? null : admClean(raw)
       if (v !== null && f.transform) {
         v = f.transform(v)
         if (v === null) return fail(f.errorMsg || 'Isian "' + f.label + '" tidak valid.')
@@ -5197,6 +5208,185 @@ async function admDeleteRow(id) {
   admState.flash = 'Data berhasil dihapus.'
   admToken += 1
   await admLoadCrud(admState.crud)
+}
+
+// ----- Impor banyak doa (tempel teks) -----
+const ADM_IMPORT_EXAMPLE = `Kategori: Doa Harian
+Judul: Doa Sebelum Makan
+Arab: (tempel tulisan Arab di sini)
+Latin: (bacaan Latin, boleh dikosongkan)
+Arti: (arti dalam bahasa Indonesia)
+Sumber: (dalil atau rujukan, boleh dikosongkan)
+---
+Kategori: Doa Harian
+Judul: Doa Sesudah Makan
+Arab: (tempel tulisan Arab di sini)
+Latin: (bacaan Latin)
+Arti: (arti dalam bahasa Indonesia)
+Sumber: (boleh dikosongkan)`
+
+function admClean(s) { return String(s).replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim() }
+
+const ADM_IMPORT_LABELS = [
+  [/^(kategori)$/i, 'category'],
+  [/^(judul|nama doa)$/i, 'title'],
+  [/^(arab|teks arab|tulisan arab)$/i, 'arabic_text'],
+  [/^(latin|bacaan latin)$/i, 'latin_text'],
+  [/^(arti|terjemahan|terjemah|arti doa)$/i, 'translation_id'],
+  [/^(sumber|dalil|rujukan|sumber \/ dalil)$/i, 'source_reference'],
+  [/^(urutan|nomor urut)$/i, 'sort_order']
+]
+
+function admParseDoaImport(text, defaultCategory) {
+  const blocks = String(text || '').replace(/\r/g, '').split(/^\s*(?:-{3,}|={3,})\s*$/m)
+  const items = []
+  const errors = []
+  let no = 0
+  blocks.forEach((blk) => {
+    if (!blk.trim()) return
+    no += 1
+    const rec = {}
+    let cur = null
+    blk.split('\n').forEach((line) => {
+      const m = /^\s*([A-Za-z \/]{3,20}?)\s*[:：]\s*(.*)$/.exec(line)
+      const lab = m ? ADM_IMPORT_LABELS.find((x) => x[0].test(m[1].trim())) : null
+      if (lab) { cur = lab[1]; rec[cur] = m[2] }
+      else if (cur) { rec[cur] += '\n' + line }
+    })
+    Object.keys(rec).forEach((k) => { rec[k] = admClean(rec[k]) })
+    if (!rec.category && defaultCategory) rec.category = defaultCategory
+    const missing = []
+    if (!rec.category) missing.push('Kategori')
+    if (!rec.title) missing.push('Judul')
+    if (!rec.arabic_text) missing.push('Arab')
+    if (!rec.translation_id) missing.push('Arti')
+    if (missing.length) {
+      errors.push({ no, title: rec.title || '', msg: 'kolom ' + missing.join(', ') + ' kosong atau tidak terbaca' })
+      return
+    }
+    let order = null
+    if (rec.sort_order) { const n = Number(rec.sort_order); order = Number.isFinite(n) ? n : null }
+    items.push({
+      no,
+      category: rec.category,
+      title: rec.title,
+      arabic_text: rec.arabic_text,
+      latin_text: rec.latin_text || null,
+      translation_id: rec.translation_id,
+      source_reference: rec.source_reference || null,
+      sort_order: order
+    })
+  })
+  return { items, errors }
+}
+
+function admOpenImport(keepText) {
+  const prev = keepText ? (admState.importText || '') : ''
+  const prevCat = keepText ? (admState.importCat || '') : ''
+  const cats = [...new Set(admState.rows.map((r) => r.category).filter(Boolean))]
+  admEl.body.innerHTML = `
+    <h2 style="font-size:17px;font-weight:800;margin:18px 0 0;">Impor Banyak Doa</h2>
+    <p class="adm-hint">Tempel semua doa sekaligus dengan format di bawah. Pisahkan antar doa dengan satu baris berisi tiga tanda minus (---).</p>
+    <pre class="adm-pre">${escapeHtml(ADM_IMPORT_EXAMPLE)}</pre>
+    <p class="adm-hint">Kolom Latin dan Sumber boleh dikosongkan. Teks yang panjang boleh dilanjutkan ke baris berikutnya.</p>
+    <div class="manage-form">
+      <label class="adm-label" for="adm-import-cat">Kategori untuk semua doa (opsional)</label>
+      <input id="adm-import-cat" type="text" list="adm-import-cats" autocomplete="off" />
+      <datalist id="adm-import-cats">${cats.map((c) => '<option value="' + escapeHtml(c) + '"></option>').join('')}</datalist>
+      <p class="adm-hint">Diisi bila semua doa satu kategori. Baris Kategori di tiap doa tidak perlu ditulis lagi.</p>
+      <label class="adm-label" for="adm-import-text">Tempel doa di sini</label>
+      <textarea id="adm-import-text" rows="14"></textarea>
+      <p id="adm-form-error" class="auth-error" role="alert" hidden></p>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-secondary" data-act="cancel-import">Batal</button>
+        <button type="button" class="btn-primary" data-act="import-check" style="flex:1;">Periksa</button>
+      </div>
+    </div>`
+  document.getElementById('adm-import-text').value = prev
+  document.getElementById('adm-import-cat').value = prevCat
+  window.scrollTo(0, 0)
+}
+
+function admImportCheck() {
+  const text = document.getElementById('adm-import-text').value
+  const cat = admClean(document.getElementById('adm-import-cat').value)
+  const errEl = document.getElementById('adm-form-error')
+  if (!text.trim()) { errEl.textContent = 'Tempel dulu teks doa yang ingin diimpor.'; errEl.hidden = false; return }
+  admState.importText = text
+  admState.importCat = cat
+  const { items, errors } = admParseDoaImport(text, cat)
+  const key = (c, t) => (String(c) + '|' + String(t)).toLowerCase().replace(/\s+/g, ' ').trim()
+  const exist = new Set(admState.rows.map((r) => key(r.category, r.title)))
+  const seen = new Set()
+  const ready = []
+  const skipped = []
+  items.forEach((it) => {
+    const k = key(it.category, it.title)
+    if (exist.has(k)) skipped.push({ it, why: 'sudah ada di daftar doa' })
+    else if (seen.has(k)) skipped.push({ it, why: 'ganda di dalam tempelan' })
+    else { seen.add(k); ready.push(it) }
+  })
+  admState.importReady = ready
+  admEl.body.innerHTML = `
+    <h2 style="font-size:17px;font-weight:800;margin:18px 0 0;">Hasil Pemeriksaan</h2>
+    <div class="adm-summary">
+      <div class="adm-ok">✅ ${ready.length} doa siap disimpan</div>
+      <div class="adm-skip">⚠️ ${skipped.length} dilewati (judul sudah ada)</div>
+      <div class="adm-bad">❌ ${errors.length} bermasalah</div>
+    </div>
+    ${ready.length ? '<p class="adm-section-title">Akan disimpan</p><div class="manage-list">' + ready.map((it) => `
+      <div class="adm-item"><div class="adm-item-main"><b>${escapeHtml(it.title)}</b><small>${escapeHtml(it.category)}</small>
+      <p class="adm-mini">${escapeHtml(it.translation_id.slice(0, 90))}${it.translation_id.length > 90 ? '...' : ''}</p></div></div>`).join('') + '</div>' : ''}
+    ${skipped.length ? '<p class="adm-section-title">Dilewati</p><div class="manage-list">' + skipped.map((s) => `
+      <div class="adm-item"><div class="adm-item-main"><b>${escapeHtml(s.it.title)}</b><small>Doa nomor ${s.it.no}: ${escapeHtml(s.why)}</small></div></div>`).join('') + '</div>' : ''}
+    ${errors.length ? '<p class="adm-section-title">Bermasalah (tidak disimpan)</p><div class="manage-list">' + errors.map((er) => `
+      <div class="adm-item"><div class="adm-item-main"><b>Doa nomor ${er.no}${er.title ? ': ' + escapeHtml(er.title) : ''}</b><small>${escapeHtml(er.msg)}</small></div></div>`).join('') + '</div>' : ''}
+    <p id="adm-form-error" class="auth-error" role="alert" hidden></p>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button type="button" class="btn-secondary" data-act="import-back">Ubah teks</button>
+      <button type="button" class="btn-primary" id="adm-save" data-act="import-save" style="flex:1;" ${ready.length ? '' : 'disabled'}>Simpan ${ready.length} doa</button>
+    </div>`
+  window.scrollTo(0, 0)
+}
+
+async function admImportSave() {
+  const ready = admState.importReady || []
+  if (!ready.length) return
+  const saveBtn = document.getElementById('adm-save')
+  const errEl = document.getElementById('adm-form-error')
+  saveBtn.disabled = true
+  saveBtn.textContent = 'Menyimpan...'
+  let next = admState.rows.reduce((m, r) => Math.max(m, Number(r.sort_order) || 0), 0) + 1
+  const payload = ready.map((it) => {
+    const row = {
+      category: it.category, title: it.title, arabic_text: it.arabic_text, latin_text: it.latin_text,
+      translation_id: it.translation_id, source_reference: it.source_reference
+    }
+    row.sort_order = it.sort_order !== null ? it.sort_order : next++
+    return row
+  })
+  let saved = 0
+  for (let i = 0; i < payload.length; i += 50) {
+    let res
+    try { res = await supabase.from('doas').insert(payload.slice(i, i + 50)).select('id') }
+    catch (e) { res = { error: { message: 'Koneksi bermasalah. Coba lagi.' } } }
+    if (res.error || !res.data || !res.data.length) {
+      errEl.textContent = (saved ? saved + ' doa sudah tersimpan, tetapi sisanya gagal. ' : 'Gagal menyimpan. ') +
+        (res.error ? admWriteHint(res.error) : 'Kemungkinan izin admin di Supabase belum diatur (jalankan file SQL admin).') +
+        ' Jangan impor ulang yang sudah tersimpan: sistem akan melewati doa dengan judul yang sama.'
+      errEl.hidden = false
+      saveBtn.disabled = false
+      saveBtn.textContent = 'Coba simpan lagi'
+      if (saved) { admState.flash = saved + ' doa berhasil ditambahkan sebelum terjadi kesalahan.'; }
+      return
+    }
+    saved += res.data.length
+  }
+  admState.flash = saved + ' doa berhasil ditambahkan.'
+  admState.importText = ''
+  admState.importCat = ''
+  admToken += 1
+  await admLoadCrud('doa')
 }
 
 // ----- Pengguna -----
@@ -5576,6 +5766,11 @@ admEl.body.addEventListener('click', (e) => {
   else if (act === 'mgr-del') admDeleteManager(btn.dataset.m, btn.dataset.u)
   else if (act === 'del-event') admDeleteSimple('masjid_events', btn.dataset.id, 'kegiatan ini', admLoadEvents, admState.events)
   else if (act === 'del-ann') admDeleteSimple('masjid_announcements', btn.dataset.id, 'pengumuman ini', admLoadAnn, admState.ann)
+  else if (act === 'import-doa') admOpenImport(false)
+  else if (act === 'import-check') admImportCheck()
+  else if (act === 'import-back') admOpenImport(true)
+  else if (act === 'import-save') admImportSave()
+  else if (act === 'cancel-import') admLoadCrud('doa')
 })
 admEl.body.addEventListener('change', (e) => {
   const sel = e.target.closest('.adm-role-select')
