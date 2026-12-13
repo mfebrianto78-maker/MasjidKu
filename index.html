@@ -864,6 +864,49 @@ button.adm-stat{cursor:pointer;}
 #kol-download{background:var(--gold);color:var(--brand-dark);}
 #kol-zoom{background:rgba(255,255,255,0.14);color:#fff;flex:0 0 auto;padding:16px 18px;}
 .adm-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#E3ECE7;flex-shrink:0;}
+
+/* ---- Peta lokasi masjid ---- */
+.loc-picker{margin-top:6px;}
+.loc-title{font-size:14px;font-weight:800;color:var(--brand-dark);margin:14px 0 8px;}
+.loc-title i{color:#b91c1c;font-style:normal;}
+.loc-map{height:240px;border-radius:14px;overflow:hidden;border:1px solid var(--border);margin-top:10px;background:#E3ECE7;position:relative;z-index:0;}
+.loc-hint{font-size:12px;line-height:1.5;color:rgba(27,36,32,0.65);margin:6px 0 0;}
+.loc-hint.ok{color:#166534;font-weight:700;}
+.loc-hint.bad{color:#991b1b;}
+.loc-near-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;background:var(--brand-light);border-radius:14px;padding:10px 12px;}
+.loc-near-bar p{margin:0;font-size:13px;font-weight:700;color:var(--brand-dark);line-height:1.35;}
+.loc-near-bar button{flex-shrink:0;padding:10px 14px;font-size:13px;}
+.loc-card{
+  width:100%;display:flex;align-items:center;gap:12px;border:1px solid var(--border);background:#fff;border-radius:16px;
+  padding:12px 14px;text-align:left;font-family:inherit;cursor:pointer;color:var(--brand-dark);
+}
+.loc-card-icon{width:44px;height:44px;border-radius:12px;background:var(--brand-light);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.loc-card-text{flex:1;display:flex;flex-direction:column;min-width:0;}
+.loc-card-text b{font-size:15px;font-weight:800;}
+.loc-card-text small{font-size:12px;color:rgba(27,36,32,0.6);margin-top:2px;}
+.loc-route{display:block;margin-top:10px;text-align:center;font-weight:800;font-size:14px;color:#fff;background:var(--brand);border-radius:14px;padding:13px;text-decoration:none;}
+.vf-loc{background:var(--brand-light);color:var(--brand-dark);border:none;border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px;font-family:inherit;margin-top:6px;cursor:pointer;}
+.map-viewer{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;}
+.map-viewer[hidden]{display:none;}
+.map-viewer-top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--brand-dark);color:#fff;}
+.map-viewer-top button{border:none;background:rgba(255,255,255,0.16);color:#fff;width:44px;height:44px;border-radius:50%;font-size:18px;cursor:pointer;flex-shrink:0;}
+.map-viewer-top div{min-width:0;display:flex;flex-direction:column;}
+.map-viewer-top b{font-size:16px;font-weight:800;line-height:1.25;}
+.map-viewer-top small{font-size:12px;opacity:0.85;line-height:1.3;}
+.map-canvas{flex:1;min-height:0;position:relative;background:#E3ECE7;}
+.map-msg{margin:0;padding:10px 14px;font-size:13px;line-height:1.45;background:#FEF3C7;color:#92400E;}
+.map-msg[hidden]{display:none;}
+.map-viewer-bottom{display:flex;gap:10px;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--border);}
+.map-viewer-bottom button{flex:1;border:none;border-radius:14px;padding:15px 10px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;}
+.map-viewer-bottom button[hidden]{display:none;}
+#map-route{background:var(--brand);color:#fff;}
+#map-me{background:var(--brand-light);color:var(--brand-dark);}
+.map-pin{width:34px;height:34px;box-sizing:border-box;border-radius:50% 50% 50% 0;background:var(--brand);transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;}
+.map-pin span{transform:rotate(45deg);font-size:15px;line-height:1;}
+.map-me{width:18px;height:18px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,0.25);}
+.map-popup b{display:block;font-size:14px;}
+.map-popup small{display:block;color:#555;margin:2px 0 6px;}
+.map-popup button{border:none;background:var(--brand);color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -1107,6 +1150,7 @@ button.adm-stat{cursor:pointer;}
           <span class="belajar-card-text"><b>Verifikasi Masjid</b><small id="verifikasi-pending-count">Khusus admin</small></span>
           <span class="belajar-card-arrow">›</span>
         </button>
+        <button class="btn-primary" id="btn-cari-terdekat" type="button" style="margin-top:12px;">📍 Cari Masjid Terdekat dari Lokasi Saya</button>
         <input id="masjid-search" class="search-input" placeholder="Cari nama masjid, alamat, atau lokasi..." />
         <div class="chip-row" id="masjid-filters">
           <span class="chip active" data-filter="semua">Semua</span>
@@ -1115,6 +1159,7 @@ button.adm-stat{cursor:pointer;}
           <span class="chip" data-filter="favorit">Favorit</span>
           <span class="chip" data-filter="unggulan">Unggulan</span>
         </div>
+        <div id="masjid-near-bar" class="loc-near-bar" hidden><p id="masjid-near-text"></p><button class="btn-secondary" id="btn-near-map" type="button">🗺️ Lihat di Peta</button></div>
         <div id="masjid-list" class="masjid-list"></div>
         <button class="btn-primary" id="btn-add-masjid">+ Tambahkan Masjid</button>
       </div>
@@ -1146,6 +1191,13 @@ button.adm-stat{cursor:pointer;}
           <input placeholder="No. Telepon" id="f-phone" />
           <input placeholder="Website" id="f-website" />
           <textarea placeholder="Deskripsi singkat" id="f-description" rows="3"></textarea>
+          <div class="loc-picker" id="add-loc-picker">
+            <p class="loc-title">📍 Lokasi masjid di peta <i>*wajib</i></p>
+            <button type="button" class="btn-secondary" id="f-loc-gps" style="width:100%;">📍 Gunakan lokasi saya sekarang</button>
+            <div class="loc-map" id="f-loc-map"></div>
+            <p class="loc-hint" id="f-loc-hint">Ketuk tombol di atas bila Anda sedang berada di masjid, atau ketuk peta di posisi masjid.</p>
+            <input type="hidden" id="f-lat" /><input type="hidden" id="f-lng" />
+          </div>
           <label class="photo-picker" id="photo-picker-label">
             <img id="photo-preview" hidden />
             <span id="photo-picker-text">📷 Tambahkan Foto Masjid</span>
@@ -1441,6 +1493,13 @@ button.adm-stat{cursor:pointer;}
         <input placeholder="No. Telepon" id="em-phone" />
         <input placeholder="Website" id="em-website" />
         <textarea placeholder="Deskripsi" id="em-description" rows="5"></textarea>
+        <div class="loc-picker">
+          <p class="loc-title">📍 Lokasi masjid di peta</p>
+          <button type="button" class="btn-secondary" id="em-loc-gps" style="width:100%;">📍 Gunakan lokasi saya sekarang</button>
+          <div class="loc-map" id="em-loc-map"></div>
+          <p class="loc-hint" id="em-loc-hint"></p>
+          <input type="hidden" id="em-lat" /><input type="hidden" id="em-lng" />
+        </div>
         <label class="photo-picker">
           <img id="em-photo-preview" hidden />
           <span id="em-photo-picker-text">📷 Ganti Foto (opsional)</span>
@@ -1651,6 +1710,16 @@ button.adm-stat{cursor:pointer;}
     </div>
   </div>
 </section>
+
+<div class="map-viewer" id="map-viewer" hidden>
+  <div class="map-viewer-top"><button id="map-close" type="button" aria-label="Tutup peta">✕</button><div><b id="map-title"></b><small id="map-sub"></small></div></div>
+  <div class="map-canvas" id="map-canvas"></div>
+  <p class="map-msg" id="map-msg" hidden></p>
+  <div class="map-viewer-bottom">
+    <button id="map-me" type="button">📍 Lokasi saya</button>
+    <button id="map-route" type="button" hidden>🧭 Petunjuk arah</button>
+  </div>
+</div>
 
 <section id="screen-tasbih" class="screen">
   <div class="app-shell tasbih-shell">
@@ -1927,6 +1996,7 @@ async function loadMasjidList() {
   const listEl = document.getElementById('masjid-list')
   currentUserId = await getCurrentUserId()
   listEl.innerHTML = '<div class="empty-state">Memuat data masjid...</div>'
+  document.getElementById('masjid-near-bar').hidden = true
 
   if (!supabase) {
     listEl.innerHTML = '<div class="empty-state tall">Supabase belum terhubung.</div>'
@@ -1959,6 +2029,11 @@ async function loadMasjidList() {
       return
     }
     renderMasjidList((data || []).map((r) => r.masjid).filter(Boolean))
+    return
+  }
+
+  if (currentMasjidFilter === 'terdekat') {
+    await loadNearestMasjids()
     return
   }
 
@@ -2009,7 +2084,7 @@ function renderMasjidList(items) {
     const card = document.createElement('button')
     card.className = 'masjid-card'
     card.innerHTML = `
-      <div class="masjid-card-photo">${m.photo_url ? `<img src="${m.photo_url}" alt="${escapeHtml(m.name)}" loading="lazy" />` : '🕌'}</div>
+      <div class="masjid-card-photo">${m.photo_url ? `<img src="${escapeHtml(m.photo_url)}" alt="${escapeHtml(m.name)}" loading="lazy" />` : '🕌'}</div>
       <div class="masjid-card-body">
         <p class="masjid-card-name">${escapeHtml(m.name)} ${
       m.verification_status === 'verified' ? '<span class="badge-verified">✓ Terverifikasi</span>' : ''
@@ -2025,7 +2100,7 @@ function renderMasjidList(items) {
 function escapeHtml(str) {
   const div = document.createElement('div')
   div.textContent = str || ''
-  return div.innerHTML
+  return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 }
 
 document.getElementById('masjid-filters').addEventListener('click', (e) => {
@@ -2106,6 +2181,19 @@ async function openMasjidDetail(masjidId) {
       <p>${escapeHtml(masjid.address || '-')}${masjid.city ? ', ' + escapeHtml(masjid.city) : ''}${
     masjid.province ? ', ' + escapeHtml(masjid.province) : ''
   }</p>
+    </div>
+    <div class="detail-section">
+      <h3>Lokasi</h3>
+      ${
+        masjid.latitude != null && masjid.longitude != null
+          ? `<button class="loc-card" type="button" data-loc-open="1" data-lat="${Number(masjid.latitude)}" data-lng="${Number(masjid.longitude)}" data-name="${escapeHtml(masjid.name)}">
+              <span class="loc-card-icon">📍</span>
+              <span class="loc-card-text"><b>Lihat lokasi di peta</b><small>${Number(masjid.latitude).toFixed(5)}, ${Number(masjid.longitude).toFixed(5)}</small></span>
+              <span>›</span>
+            </button>
+            <a class="loc-route" href="https://www.google.com/maps/dir/?api=1&destination=${Number(masjid.latitude)},${Number(masjid.longitude)}" target="_blank" rel="noopener">🧭 Petunjuk arah</a>`
+          : '<p class="muted">Lokasi masjid belum ditandai di peta.</p>'
+      }
     </div>
     ${
       masjid.description
@@ -2215,6 +2303,15 @@ document.getElementById('masjid-add-form').addEventListener('submit', async (e) 
   errEl.hidden = true
   okEl.hidden = true
 
+  const latV = document.getElementById('f-lat').value
+  const lngV = document.getElementById('f-lng').value
+  if (!latV || !lngV || !Number.isFinite(Number(latV)) || !Number.isFinite(Number(lngV))) {
+    errEl.textContent = 'Tandai lokasi masjid di peta dulu: ketuk "Gunakan lokasi saya sekarang" atau ketuk peta di posisi masjid.'
+    errEl.hidden = false
+    document.getElementById('add-loc-picker').scrollIntoView({ behavior: 'smooth', block: 'center' })
+    return
+  }
+
   const submitBtn = e.target.querySelector('button[type="submit"]')
   submitBtn.disabled = true
   const originalLabel = submitBtn.textContent
@@ -2244,6 +2341,8 @@ document.getElementById('masjid-add-form').addEventListener('submit', async (e) 
       phone: document.getElementById('f-phone').value.trim() || null,
       website: document.getElementById('f-website').value.trim() || null,
       description: document.getElementById('f-description').value.trim() || null,
+      latitude: Number(latV),
+      longitude: Number(lngV),
       photo_url: photoUrl,
       created_by: currentUserId,
       verification_status: 'pending',
@@ -2257,6 +2356,7 @@ document.getElementById('masjid-add-form').addEventListener('submit', async (e) 
     document.getElementById('masjid-add-form').reset()
     document.getElementById('photo-preview').hidden = true
     document.getElementById('photo-picker-text').textContent = '📷 Tambahkan Foto Masjid'
+    mapPickerAdd.clear()
     setTimeout(() => {
       document.getElementById('masjid-view-add').hidden = true
       document.getElementById('masjid-view-list').hidden = false
@@ -2513,10 +2613,15 @@ async function loadVerifikasiList() {
 
   listEl.innerHTML = data.map((m) => `
     <div class="verifikasi-card" data-id="${m.id}">
-      ${m.photo_url ? `<img src="${m.photo_url}" alt="${escapeHtml(m.name)}" class="verifikasi-card-photo" loading="lazy" />` : ''}
+      ${m.photo_url ? `<img src="${escapeHtml(m.photo_url)}" alt="${escapeHtml(m.name)}" class="verifikasi-card-photo" loading="lazy" />` : ''}
       <div class="verifikasi-card-body">
         <b>${escapeHtml(m.name)}</b>
         <small>${escapeHtml(m.address || '-')}${m.city ? ', ' + escapeHtml(m.city) : ''}</small>
+        ${
+          m.latitude != null && m.longitude != null
+            ? `<button class="vf-loc" type="button" data-loc="1" data-lat="${Number(m.latitude)}" data-lng="${Number(m.longitude)}" data-name="${escapeHtml(m.name)}">📍 Lihat lokasi di peta</button>`
+            : '<small>⚠️ Lokasi belum ditandai di peta</small>'
+        }
         <span class="verifikasi-badge ${m.verification_status}">${badgeLabel[m.verification_status]}</span>
         ${m.description ? `<p>${escapeHtml(m.description)}</p>` : ''}
         <div class="verifikasi-actions">
@@ -2572,6 +2677,8 @@ function openEditMasjid(m) {
   document.getElementById('em-phone').value = m.phone || ''
   document.getElementById('em-website').value = m.website || ''
   document.getElementById('em-description').value = m.description || ''
+  document.getElementById('em-lat').value = m.latitude != null ? m.latitude : ''
+  document.getElementById('em-lng').value = m.longitude != null ? m.longitude : ''
   document.getElementById('em-photo').value = ''
   const prev = document.getElementById('em-photo-preview')
   if (m.photo_url) {
@@ -2586,6 +2693,7 @@ function openEditMasjid(m) {
   document.getElementById('verifikasi-filters').style.display = 'none'
   document.getElementById('verifikasi-list').hidden = true
   document.getElementById('verifikasi-edit').hidden = false
+  mapPickerEdit.init(m.latitude != null && m.longitude != null ? { lat: Number(m.latitude), lng: Number(m.longitude) } : null)
 }
 
 function closeEditMasjid() {
@@ -2623,6 +2731,8 @@ document.getElementById('form-edit-masjid').addEventListener('submit', async (e)
       phone: val('em-phone') || null,
       website: val('em-website') || null,
       description: val('em-description') || null,
+      latitude: Number.isFinite(parseFloat(val('em-lat'))) ? parseFloat(val('em-lat')) : null,
+      longitude: Number.isFinite(parseFloat(val('em-lng'))) ? parseFloat(val('em-lng')) : null,
       updated_at: new Date().toISOString(),
     }
     const file = document.getElementById('em-photo').files[0]
@@ -4945,6 +5055,342 @@ renderAsmaToday()
 
 
 // ============================================================
+// ===== Peta Lokasi Masjid (OpenStreetMap + Leaflet) =========
+// ============================================================
+const MAP_LIB_SOURCES = [
+  { css: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css', js: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js' },
+  { css: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', js: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' }
+]
+const MAP_DEFAULT = { lat: -2.5, lng: 118, zoom: 5 }
+let mapLibPromise = null
+
+function mapLoadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script')
+    s.src = src
+    s.onload = resolve
+    s.onerror = () => { s.remove(); reject(new Error('gagal memuat')) }
+    document.head.appendChild(s)
+  })
+}
+function mapLoadLib() {
+  if (window.L && window.L.map) return Promise.resolve(window.L)
+  if (mapLibPromise) return mapLibPromise
+  mapLibPromise = (async () => {
+    for (const src of MAP_LIB_SOURCES) {
+      try {
+        const css = document.createElement('link')
+        css.rel = 'stylesheet'
+        css.href = src.css
+        document.head.appendChild(css)
+        await mapLoadScript(src.js)
+        if (window.L && window.L.map) return window.L
+      } catch (e) { /* coba sumber berikutnya */ }
+    }
+    mapLibPromise = null
+    throw new Error('Peta tidak bisa dimuat. Periksa koneksi internet Anda.')
+  })()
+  return mapLibPromise
+}
+function mapAddTiles(L, map) {
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map)
+}
+function mapPinIcon(L) {
+  return L.divIcon({ className: '', html: '<div class="map-pin"><span>🕌</span></div>', iconSize: [34, 34], iconAnchor: [17, 41], popupAnchor: [0, -38] })
+}
+function mapMeIcon(L) {
+  return L.divIcon({ className: '', html: '<div class="map-me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] })
+}
+function mapFmtDist(km) {
+  return km < 1 ? Math.max(1, Math.round(km * 1000)) + ' m' : km.toFixed(1) + ' km'
+}
+function mapGetPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('HP ini tidak mendukung lokasi.'))
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
+      (err) => reject(new Error(err && err.code === 1
+        ? 'Izin lokasi ditolak. Izinkan lokasi untuk MasjidKu di Pengaturan HP, lalu coba lagi.'
+        : 'Lokasi belum bisa dibaca. Pastikan GPS aktif, lalu coba lagi.')),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    )
+  })
+}
+function mapOpenRoute(lat, lng) {
+  const a = document.createElement('a')
+  a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng
+  a.target = '_blank'
+  a.rel = 'noopener'
+  a.style.display = 'none'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+}
+
+// ----- Pemilih lokasi di form (Tambah Masjid & Edit admin) -----
+function mapCreatePicker(cfg) {
+  const mapEl = document.getElementById(cfg.mapId)
+  const latEl = document.getElementById(cfg.latId)
+  const lngEl = document.getElementById(cfg.lngId)
+  const hintEl = document.getElementById(cfg.hintId)
+  const gpsBtn = document.getElementById(cfg.gpsId)
+  const idleHint = cfg.idleHint
+  let map = null
+  let marker = null
+  let L = null
+  const setHint = (text, cls) => { hintEl.textContent = text; hintEl.className = 'loc-hint ' + (cls || '') }
+  const writePoint = (lat, lng, extra) => {
+    latEl.value = lat.toFixed(6)
+    lngEl.value = lng.toFixed(6)
+    setHint('✓ Titik terpilih: ' + lat.toFixed(5) + ', ' + lng.toFixed(5) + '. ' + (extra || 'Geser pin bila belum tepat.'), 'ok')
+  }
+  const placeMarker = (lat, lng, zoomIn) => {
+    if (!map) return
+    if (!marker) {
+      marker = L.marker([lat, lng], { draggable: true, icon: mapPinIcon(L) }).addTo(map)
+      marker.on('dragend', () => { const q = marker.getLatLng(); writePoint(q.lat, q.lng) })
+    } else {
+      marker.setLatLng([lat, lng])
+    }
+    if (zoomIn) map.setView([lat, lng], Math.max(map.getZoom(), 17))
+  }
+  const ctl = {
+    point() {
+      const la = parseFloat(latEl.value)
+      const ln = parseFloat(lngEl.value)
+      return Number.isFinite(la) && Number.isFinite(ln) ? { lat: la, lng: ln } : null
+    },
+    async init(point) {
+      if (point) writePoint(point.lat, point.lng, 'Geser pin untuk memperbaiki.')
+      else setHint(idleHint, '')
+      try { L = await mapLoadLib() } catch (e) {
+        setHint(e.message + ' Anda tetap bisa memakai tombol "Gunakan lokasi saya sekarang".', 'bad')
+        return
+      }
+      if (map) { map.remove(); map = null; marker = null }
+      map = L.map(mapEl).setView(point ? [point.lat, point.lng] : [MAP_DEFAULT.lat, MAP_DEFAULT.lng], point ? 17 : MAP_DEFAULT.zoom)
+      mapAddTiles(L, map)
+      map.on('click', (e) => { placeMarker(e.latlng.lat, e.latlng.lng, false); writePoint(e.latlng.lat, e.latlng.lng) })
+      if (point) placeMarker(point.lat, point.lng, false)
+      setTimeout(() => { if (map) map.invalidateSize() }, 250)
+    },
+    async useGps() {
+      const old = gpsBtn.textContent
+      gpsBtn.disabled = true
+      gpsBtn.textContent = 'Membaca lokasi...'
+      try {
+        const p = await mapGetPosition()
+        const acc = p.acc ? Math.round(p.acc) : null
+        writePoint(p.lat, p.lng, acc && acc > 60 ? 'Akurasi sekitar ' + acc + ' m, periksa dan geser pin bila perlu.' : 'Geser pin bila belum tepat.')
+        if (!map) await ctl.init({ lat: p.lat, lng: p.lng })
+        else placeMarker(p.lat, p.lng, true)
+        if (map && !marker) placeMarker(p.lat, p.lng, true)
+      } catch (e) {
+        setHint(e.message, 'bad')
+      } finally {
+        gpsBtn.disabled = false
+        gpsBtn.textContent = old
+      }
+    },
+    clear() {
+      latEl.value = ''
+      lngEl.value = ''
+      if (marker) { marker.remove(); marker = null }
+      if (map) map.setView([MAP_DEFAULT.lat, MAP_DEFAULT.lng], MAP_DEFAULT.zoom)
+      setHint(idleHint, '')
+    },
+    invalidate() { if (map) map.invalidateSize() }
+  }
+  gpsBtn.addEventListener('click', () => { ctl.useGps() })
+  return ctl
+}
+const mapPickerAdd = mapCreatePicker({
+  mapId: 'f-loc-map', latId: 'f-lat', lngId: 'f-lng', hintId: 'f-loc-hint', gpsId: 'f-loc-gps',
+  idleHint: 'Ketuk tombol di atas bila Anda sedang berada di masjid, atau ketuk peta di posisi masjid.'
+})
+const mapPickerEdit = mapCreatePicker({
+  mapId: 'em-loc-map', latId: 'em-lat', lngId: 'em-lng', hintId: 'em-loc-hint', gpsId: 'em-loc-gps',
+  idleHint: 'Lokasi belum ditandai. Ketuk peta atau tombol di atas untuk menandainya.'
+})
+// Peta di form dibuat saat form Tambahkan Masjid benar-benar tampil
+document.getElementById('btn-add-masjid').addEventListener('click', () => {
+  let tries = 0
+  const timer = setInterval(() => {
+    tries += 1
+    const view = document.getElementById('masjid-view-add')
+    if (view && !view.hidden) { clearInterval(timer); mapPickerAdd.init(mapPickerAdd.point()) }
+    else if (tries > 20) clearInterval(timer)
+  }, 150)
+})
+
+// ----- Peta layar penuh -----
+const mapV = {
+  el: document.getElementById('map-viewer'),
+  canvas: document.getElementById('map-canvas'),
+  title: document.getElementById('map-title'),
+  sub: document.getElementById('map-sub'),
+  msg: document.getElementById('map-msg'),
+  meBtn: document.getElementById('map-me'),
+  routeBtn: document.getElementById('map-route'),
+  map: null, me: null, cfg: null
+}
+function mapDestroy() {
+  if (mapV.map) { mapV.map.remove(); mapV.map = null }
+  mapV.me = null
+}
+function mapShowMsg(text) { mapV.msg.textContent = text; mapV.msg.hidden = !text }
+function mapCloseViewer() { mapV.el.hidden = true; mapDestroy(); mapV.cfg = null }
+
+async function mapOpenViewer(cfg) {
+  // cfg: { title, sub, points: [{ lat, lng, name, id, dist }], route: {lat,lng} | null, me: {lat,lng} | null }
+  mapV.cfg = cfg
+  mapV.el.hidden = false
+  mapV.title.textContent = cfg.title || 'Peta'
+  mapV.sub.textContent = cfg.sub || ''
+  mapV.routeBtn.hidden = !cfg.route
+  mapShowMsg('')
+  mapDestroy()
+  let L
+  try { L = await mapLoadLib() } catch (e) { mapShowMsg(e.message); return }
+  if (mapV.el.hidden) return
+  const pts = cfg.points || []
+  mapV.map = L.map(mapV.canvas).setView(pts.length ? [pts[0].lat, pts[0].lng] : [MAP_DEFAULT.lat, MAP_DEFAULT.lng], pts.length ? 16 : MAP_DEFAULT.zoom)
+  mapAddTiles(L, mapV.map)
+  const bounds = []
+  pts.forEach((pt) => {
+    const mk = L.marker([pt.lat, pt.lng], { icon: mapPinIcon(L) }).addTo(mapV.map)
+    const box = document.createElement('div')
+    box.className = 'map-popup'
+    const nm = document.createElement('b')
+    nm.textContent = pt.name || 'Masjid'
+    box.appendChild(nm)
+    if (pt.dist != null) {
+      const sm = document.createElement('small')
+      sm.textContent = mapFmtDist(pt.dist) + ' dari lokasi Anda'
+      box.appendChild(sm)
+    }
+    if (pt.id) {
+      const bt = document.createElement('button')
+      bt.type = 'button'
+      bt.textContent = 'Lihat detail ›'
+      bt.addEventListener('click', () => { mapCloseViewer(); openMasjidDetail(pt.id) })
+      box.appendChild(bt)
+    }
+    mk.bindPopup(box)
+    bounds.push([pt.lat, pt.lng])
+  })
+  if (cfg.me) { mapV.me = L.marker([cfg.me.lat, cfg.me.lng], { icon: mapMeIcon(L) }).addTo(mapV.map); bounds.push([cfg.me.lat, cfg.me.lng]) }
+  if (bounds.length > 1) mapV.map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 })
+  setTimeout(() => { if (mapV.map) mapV.map.invalidateSize() }, 200)
+}
+
+mapV.routeBtn.addEventListener('click', () => { if (mapV.cfg && mapV.cfg.route) mapOpenRoute(mapV.cfg.route.lat, mapV.cfg.route.lng) })
+mapV.meBtn.addEventListener('click', async () => {
+  const old = mapV.meBtn.textContent
+  mapV.meBtn.disabled = true
+  mapV.meBtn.textContent = 'Membaca lokasi...'
+  mapShowMsg('')
+  try {
+    const p = await mapGetPosition()
+    const L = await mapLoadLib()
+    if (!mapV.map) return
+    if (mapV.me) mapV.me.setLatLng([p.lat, p.lng])
+    else mapV.me = L.marker([p.lat, p.lng], { icon: mapMeIcon(L) }).addTo(mapV.map)
+    const pts = (mapV.cfg && mapV.cfg.points) || []
+    if (pts.length === 1) {
+      const km = haversineKm(p.lat, p.lng, pts[0].lat, pts[0].lng)
+      mapV.sub.textContent = 'Sekitar ' + mapFmtDist(km) + ' dari lokasi Anda'
+    }
+    const bounds = pts.map((q) => [q.lat, q.lng]).concat([[p.lat, p.lng]])
+    mapV.map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 })
+  } catch (e) {
+    mapShowMsg(e.message)
+  } finally {
+    mapV.meBtn.disabled = false
+    mapV.meBtn.textContent = old
+  }
+})
+document.getElementById('map-close').addEventListener('click', mapCloseViewer)
+
+// Ketuk "Lihat lokasi" di detail masjid
+document.getElementById('masjid-detail-content').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-loc-open]')
+  if (!b) return
+  const lat = Number(b.dataset.lat)
+  const lng = Number(b.dataset.lng)
+  mapOpenViewer({ title: b.dataset.name, sub: 'Lokasi masjid', points: [{ lat, lng, name: b.dataset.name }], route: { lat, lng }, me: null })
+})
+// Ketuk "Lihat lokasi" di daftar verifikasi admin
+document.getElementById('verifikasi-list').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-loc]')
+  if (!b) return
+  const lat = Number(b.dataset.lat)
+  const lng = Number(b.dataset.lng)
+  mapOpenViewer({ title: b.dataset.name, sub: 'Periksa apakah titik ini tepat di masjid', points: [{ lat, lng, name: b.dataset.name }], route: { lat, lng }, me: null })
+})
+
+// ----- Cari Masjid Terdekat -----
+let nearPos = null
+let nearTs = 0
+let nearItems = []
+
+async function loadNearestMasjids() {
+  const listEl = document.getElementById('masjid-list')
+  const bar = document.getElementById('masjid-near-bar')
+  bar.hidden = true
+  if (!nearPos || Date.now() - nearTs > 120000) {
+    listEl.innerHTML = '<div class="empty-state">Membaca lokasi Anda...</div>'
+    try {
+      nearPos = await mapGetPosition()
+      nearTs = Date.now()
+    } catch (e) {
+      nearPos = null
+      listEl.innerHTML = '<div class="empty-state tall">' + escapeHtml(e.message) +
+        '<br><button class="btn-secondary" id="btn-near-retry" type="button" style="margin-top:12px;">Coba lagi</button></div>'
+      document.getElementById('btn-near-retry').addEventListener('click', () => { nearTs = 0; loadMasjidList() })
+      return
+    }
+  }
+  userCoords = { lat: nearPos.lat, lng: nearPos.lng }
+  listEl.innerHTML = '<div class="empty-state">Mencari masjid terdekat...</div>'
+  const { data, error } = await supabase.from('masjids').select('*')
+    .eq('verification_status', 'verified').not('latitude', 'is', null).not('longitude', 'is', null).limit(1500)
+  if (error) { listEl.innerHTML = '<div class="empty-state tall">Gagal memuat: ' + escapeHtml(error.message) + '</div>'; return }
+  const kw = document.getElementById('masjid-search').value.trim().toLowerCase()
+  let items = (data || [])
+    .filter((m) => !kw || [m.name, m.city, m.address].some((v) => String(v || '').toLowerCase().includes(kw)))
+    .map((m) => ({ ...m, _distance: haversineKm(nearPos.lat, nearPos.lng, Number(m.latitude), Number(m.longitude)) }))
+    .sort((a, b) => a._distance - b._distance)
+  const total = items.length
+  items = items.slice(0, 30)
+  nearItems = items
+  if (!items.length) {
+    listEl.innerHTML = '<div class="empty-state tall">Belum ada masjid terverifikasi yang punya lokasi di peta' + (kw ? ' untuk pencarian ini' : '') + '.</div>'
+    return
+  }
+  renderMasjidList(items)
+  document.getElementById('masjid-near-text').textContent = 'Menampilkan ' + items.length + (total > items.length ? ' dari ' + total : '') + ' masjid terdekat dari lokasi Anda'
+  bar.hidden = false
+}
+
+document.getElementById('btn-cari-terdekat').addEventListener('click', () => {
+  currentMasjidFilter = 'terdekat'
+  nearTs = 0
+  document.querySelectorAll('#masjid-filters .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === 'terdekat'))
+  loadMasjidList()
+})
+document.getElementById('btn-near-map').addEventListener('click', () => {
+  if (!nearItems.length || !nearPos) return
+  mapOpenViewer({
+    title: 'Masjid terdekat',
+    sub: nearItems.length + ' masjid di sekitar lokasi Anda',
+    points: nearItems.map((m) => ({ lat: Number(m.latitude), lng: Number(m.longitude), name: m.name, id: m.id, dist: m._distance })),
+    route: null,
+    me: { lat: nearPos.lat, lng: nearPos.lng }
+  })
+})
+
+// ============================================================
 // ===== Koleksi: Wallpaper & Infografis ======================
 // ============================================================
 const KOL_BUCKET = 'koleksi'
@@ -5309,7 +5755,7 @@ async function admRenderRingkasan() {
   const token = admToken
   admEl.body.innerHTML = '<div class="empty-state">Memuat ringkasan...</div>'
   const today = admToday()
-  const [masjid, pending, verified, noMgr, users, admins, mgrs, evUp, evAll, ann, gal, doa, belajar, ceramah, sejarah, galeri, kolW, kolI] = await Promise.all([
+  const [masjid, pending, verified, noMgr, users, admins, mgrs, evUp, evAll, ann, gal, doa, belajar, ceramah, sejarah, galeri, kolW, kolI, noLoc] = await Promise.all([
     admCount('masjids'),
     admCount('masjids', (q) => q.eq('verification_status', 'pending')),
     admCount('masjids', (q) => q.eq('verification_status', 'verified')),
@@ -5327,7 +5773,8 @@ async function admRenderRingkasan() {
     admCount('sejarah_islam'),
     admCount('galeri_masjid_dunia'),
     admCount('koleksi_media', (q) => q.eq('type', 'wallpaper')),
-    admCount('koleksi_media', (q) => q.eq('type', 'infografis'))
+    admCount('koleksi_media', (q) => q.eq('type', 'infografis')),
+    admCount('masjids', (q) => q.is('latitude', null))
   ])
   if (token !== admToken) return
   admEl.body.innerHTML = `
@@ -5337,6 +5784,7 @@ async function admRenderRingkasan() {
       ${admStat(verified, 'Terverifikasi', 'masjid')}
       ${admStat(masjid, 'Total masjid', 'masjid')}
       ${admStat(noMgr, 'Terverifikasi tanpa pengurus', 'pengurus', noMgr)}
+      ${admStat(noLoc, 'Masjid belum ada lokasi', 'masjid', noLoc)}
     </div>
     <p class="adm-section-title">Pengguna</p>
     <div class="adm-stats" style="margin-top:0;">
