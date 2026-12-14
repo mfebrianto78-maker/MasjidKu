@@ -923,6 +923,49 @@ button.adm-stat{cursor:pointer;}
 .qibla-center span{font-size:14px;font-weight:700;opacity:0.9;margin-top:2px;}
 .qibla-center small{font-size:12px;font-weight:700;color:var(--gold);margin-top:6px;min-height:15px;}
 #qibla-degree-label{margin-top:10px;text-align:center;}
+
+/* ---- Menu Akun (daftar) ---- */
+.akun-lantern{display:none;}
+.profile-row .akun-who{flex:1;min-width:0;}
+.profile-row .profile-name{font-size:17px;line-height:1.25;word-break:break-word;}
+.profile-row .muted.small{font-size:12px;line-height:1.4;word-break:break-all;}
+.akun-edit-btn{
+  flex-shrink:0;background:#fff;color:var(--brand-dark);border:none;border-radius:999px;padding:11px 16px;
+  font-weight:800;font-size:13px;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.18);
+}
+.akun-list{background:#fff;border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(15,92,63,0.06);margin-top:6px;}
+.akun-item{
+  width:100%;display:flex;align-items:center;gap:16px;padding:12px 16px;background:#fff;border:none;
+  border-bottom:1px solid var(--border);font-family:inherit;cursor:pointer;text-align:left;color:var(--brand-dark);
+  min-height:66px;-webkit-tap-highlight-color:transparent;
+}
+.akun-item:last-child{border-bottom:none;}
+.akun-item:active{background:var(--brand-light);}
+.akun-ico{width:46px;height:46px;border-radius:50%;background:var(--brand-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.akun-ico svg{width:22px;height:22px;fill:none;stroke:var(--brand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.akun-label{flex:1;font-size:16px;font-weight:700;line-height:1.3;}
+.akun-chev{font-size:26px;color:rgba(27,36,32,0.4);line-height:1;}
+#logout-btn{margin-top:16px;width:100%;}
+.akun-tabs{display:flex;gap:8px;margin:2px 0 14px;}
+.akun-tabs button{
+  flex:1;border:1px solid var(--border);background:#fff;color:var(--brand-dark);border-radius:12px;padding:11px 6px;
+  font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;
+}
+.akun-tabs button.active{background:var(--brand);color:#fff;border-color:var(--brand);}
+.faq{background:#fff;border:1px solid var(--border);border-radius:16px;margin-bottom:10px;overflow:hidden;}
+.faq summary{padding:14px 16px;font-weight:700;font-size:15px;line-height:1.4;cursor:pointer;color:var(--brand-dark);list-style:none;display:flex;justify-content:space-between;gap:10px;}
+.faq summary::-webkit-details-marker{display:none;}
+.faq summary::after{content:'+';font-size:20px;line-height:1;color:var(--brand);flex-shrink:0;}
+.faq[open] summary::after{content:'−';}
+.faq p{margin:0;padding:0 16px 14px;font-size:14px;line-height:1.6;color:rgba(27,36,32,0.8);}
+.info-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px;}
+.info-card h4{margin:0 0 8px;font-size:15px;font-weight:800;color:var(--brand-dark);}
+.info-card p,.info-card li{font-size:14px;line-height:1.65;color:rgba(27,36,32,0.82);margin:0 0 8px;}
+.info-card ul{margin:0;padding-left:20px;}
+.tentang-hero{text-align:center;padding:20px 10px 8px;}
+.tentang-hero img{width:84px;height:84px;border-radius:22px;box-shadow:0 6px 16px rgba(15,92,63,0.25);}
+.tentang-hero h2{margin:12px 0 2px;font-size:22px;font-weight:800;color:var(--brand-dark);}
+.tentang-hero small{color:rgba(27,36,32,0.6);font-size:13px;}
 </style>
 </head>
 <body>
@@ -1339,27 +1382,30 @@ button.adm-stat{cursor:pointer;}
         </g></svg>
         <div class="profile-row">
           <div class="avatar" id="akun-avatar">T</div>
-          <div>
+          <div class="akun-who">
             <p class="profile-name" id="akun-name">Tamu</p>
             <p class="muted small" id="akun-email">Masuk untuk menyimpan bookmark & kelola masjid</p>
           </div>
+          <button class="akun-edit-btn" type="button" data-akun="profil">Edit Profil</button>
         </div>
-      </div>
-      <div class="menu-grid">
-        <button class="menu-card-item" data-akun="profil">Profil</button>
-        <button class="menu-card-item" data-akun="riwayat-belajar">Riwayat Belajar</button>
-        <button class="menu-card-item" data-akun="bookmark-quran">Bookmark Al-Qur'an</button>
-        <button class="menu-card-item" data-akun="masjid-dikelola">Masjid yang Saya Kelola</button>
-        <button class="menu-card-item" data-akun="bookmark-doa">Bookmark Doa</button>
-        <button class="menu-card-item" data-akun="pengaturan">Pengaturan</button>
-        <button class="menu-card-item" data-akun="favorit-masjid">Masjid Favorit</button>
-        <button class="menu-card-item" data-akun="privasi">Privasi & Keamanan</button>
       </div>
       <button class="belajar-card belajar-card-green" id="btn-open-admin" type="button" hidden style="margin:12px 0;">
         <span class="belajar-card-icon">🛠️</span>
         <span class="belajar-card-text"><b>Dashboard Admin</b><small id="admin-entry-sub">Kelola konten, masjid, dan pengguna</small></span>
         <span class="belajar-card-arrow">›</span>
       </button>
+      <div class="akun-list">
+        <button class="akun-item" type="button" data-akun="profil"><span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="akun-label">Ubah profil</span><span class="akun-chev">›</span></button>
+        <button class="akun-item" type="button" data-akun="password"><span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="akun-label">Ganti password</span><span class="akun-chev">›</span></button>
+        <button class="akun-item" type="button" data-akun="favorit"><span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></span><span class="akun-label">Favorit</span><span class="akun-chev">›</span></button>
+        <button class="akun-item" type="button" data-akun="riwayat-belajar"><span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/></svg></span><span class="akun-label">Progres saya</span><span class="akun-chev">›</span></button>
+        <button class="akun-item" type="button" data-akun="masjid-dikelola"><span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="akun-label">Masjid yang Saya Kelola</span><span class="akun-chev">›</span></button>
+        <button class="akun-item" type="button" data-akun="pengaturan"><span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span><span class="akun-label">Pengaturan</span><span class="akun-chev">›</span></button>
+        <button class="akun-item" type="button" data-akun="bantuan"><span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.7"/><path d="M12 17h.01"/></svg></span><span class="akun-label">Bantuan</span><span class="akun-chev">›</span></button>
+        <button class="akun-item" type="button" data-akun="tentang"><span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span><span class="akun-label">Tentang MasjidKu</span><span class="akun-chev">›</span></button>
+        <button class="akun-item" type="button" data-akun="privasi"><span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6Z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="akun-label">Privasi &amp; Disclaimer</span><span class="akun-chev">›</span></button>
+        <button class="akun-item" type="button" data-akun="masukan"><span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4Z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="akun-label">Kritik &amp; Saran</span><span class="akun-chev">›</span></button>
+      </div>
       <button class="btn-outline-danger" id="logout-btn">Keluar</button>
     </div>
 
@@ -1707,6 +1753,7 @@ button.adm-stat{cursor:pointer;}
       <button class="adm-tab" type="button" data-adm="pengurus">Pengurus</button>
       <button class="adm-tab" type="button" data-adm="kegiatan">Kegiatan</button>
       <button class="adm-tab" type="button" data-adm="pengumuman">Pengumuman</button>
+      <button class="adm-tab" type="button" data-adm="masukan">Masukan</button>
       <button class="adm-tab" type="button" data-adm="doa">Doa</button>
       <button class="adm-tab" type="button" data-adm="belajar">Belajar</button>
       <button class="adm-tab" type="button" data-adm="ceramah">Ceramah</button>
@@ -4196,7 +4243,8 @@ async function openAkunDetail(type) {
   contentEl.innerHTML = '<div class="empty-state">Memuat...</div>'
   showScreen('akun-detail')
 
-  if (!uid && type !== 'privasi' && type !== 'pengaturan') {
+  const guestOk = ['privasi', 'pengaturan', 'bantuan', 'tentang']
+  if (!uid && !guestOk.includes(type)) {
     titleEl.textContent = 'Masuk Diperlukan'
     contentEl.innerHTML = '<div class="empty-state tall">Masuk ke akun Anda untuk mengakses ini.</div><button class="btn-primary" id="akun-goto-login">Masuk Sekarang</button>'
     document.getElementById('akun-goto-login').addEventListener('click', () => showScreen('login'))
@@ -4212,16 +4260,26 @@ async function openAkunDetail(type) {
     'masjid-dikelola': () => loadAkunMasjidDikelola(uid),
     'pengaturan': () => loadAkunPengaturan(uid),
     'privasi': () => loadAkunPrivasi(uid),
+    'password': () => loadAkunPassword(uid),
+    'favorit': () => loadAkunFavorit(uid),
+    'bantuan': () => loadAkunBantuan(uid),
+    'tentang': () => loadAkunTentang(uid),
+    'masukan': () => loadAkunMasukan(uid),
   }
   const titles = {
-    'profil': 'Profil',
+    'profil': 'Ubah Profil',
     'bookmark-quran': "Bookmark Al-Qur'an",
     'bookmark-doa': 'Bookmark Doa',
     'favorit-masjid': 'Masjid Favorit',
-    'riwayat-belajar': 'Riwayat Belajar',
+    'riwayat-belajar': 'Progres Saya',
     'masjid-dikelola': 'Masjid yang Saya Kelola',
     'pengaturan': 'Pengaturan',
-    'privasi': 'Privasi & Keamanan',
+    'privasi': 'Privasi & Disclaimer',
+    'password': 'Ganti Password',
+    'favorit': 'Favorit',
+    'bantuan': 'Bantuan',
+    'tentang': 'Tentang MasjidKu',
+    'masukan': 'Kritik & Saran',
   }
   titleEl.textContent = titles[type] || 'Detail'
   loaders[type]?.()
@@ -4328,7 +4386,7 @@ function updateBerandaAvatar(profile) {
 
 // ---- Bookmark Al-Qur'an ----
 async function loadAkunBookmarkQuran(uid) {
-  const contentEl = document.getElementById('akun-detail-content')
+  const contentEl = akunContentEl()
   const { data, error } = await supabase
     .from('quran_bookmarks')
     .select('*')
@@ -4356,7 +4414,7 @@ async function loadAkunBookmarkQuran(uid) {
 
 // ---- Bookmark Doa ----
 async function loadAkunBookmarkDoa(uid) {
-  const contentEl = document.getElementById('akun-detail-content')
+  const contentEl = akunContentEl()
   const { data, error } = await supabase
     .from('doa_bookmarks')
     .select('doa:doas(*)')
@@ -4381,7 +4439,7 @@ async function loadAkunBookmarkDoa(uid) {
 
 // ---- Masjid Favorit ----
 async function loadAkunFavoritMasjid(uid) {
-  const contentEl = document.getElementById('akun-detail-content')
+  const contentEl = akunContentEl()
   const { data, error } = await supabase
     .from('favorites_masjid')
     .select('masjid:masjids(*)')
@@ -4457,44 +4515,223 @@ async function loadAkunMasjidDikelola(uid) {
 }
 
 // ---- Pengaturan ----
-async function loadAkunPengaturan(uid) {
+function akunContentEl() {
+  return document.getElementById('akun-fav-body') || document.getElementById('akun-detail-content')
+}
+const APP_VERSION = '1.0'
+
+// ---- Favorit (gabungan Masjid, Al-Qur'an, Doa) ----
+async function loadAkunFavorit(uid) {
   const contentEl = document.getElementById('akun-detail-content')
-  if (!uid) {
-    contentEl.innerHTML = '<div class="empty-state tall">Masuk untuk mengatur preferensi lokasi & jadwal sholat.</div>'
-    return
-  }
-  const { data: ps } = await supabase.from('prayer_settings').select('*').eq('user_id', uid).maybeSingle()
   contentEl.innerHTML = `
-    <div class="settings-row"><span>Metode Perhitungan</span><b>Kemenag (Indonesia)</b></div>
-    <div class="settings-row"><span>Lokasi Tersimpan</span><b>${ps?.latitude ? ps.latitude.toFixed(3) + ', ' + ps.longitude.toFixed(3) : 'Belum ada'}</b></div>
-    <p class="muted" style="margin-top:12px;">Lokasi otomatis diperbarui saat Anda membuka halaman Waktu & Kiblat dengan izin lokasi aktif.</p>
-  `
+    <div class="akun-tabs" id="akun-fav-tabs">
+      <button type="button" class="active" data-fav="masjid">Masjid</button>
+      <button type="button" data-fav="quran">Al-Qur'an</button>
+      <button type="button" data-fav="doa">Doa</button>
+    </div>
+    <div id="akun-fav-body"></div>`
+  const loadTab = async (t) => {
+    document.querySelectorAll('#akun-fav-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.fav === t))
+    const body = document.getElementById('akun-fav-body')
+    if (body) body.innerHTML = '<div class="empty-state">Memuat...</div>'
+    if (t === 'masjid') await loadAkunFavoritMasjid(uid)
+    else if (t === 'quran') await loadAkunBookmarkQuran(uid)
+    else await loadAkunBookmarkDoa(uid)
+  }
+  document.querySelectorAll('#akun-fav-tabs button').forEach((b) => b.addEventListener('click', () => loadTab(b.dataset.fav)))
+  await loadTab('masjid')
 }
 
-// ---- Privasi & Keamanan ----
-async function loadAkunPrivasi(uid) {
+// ---- Ganti password ----
+async function loadAkunPassword(uid) {
   const contentEl = document.getElementById('akun-detail-content')
-  if (!uid) {
-    contentEl.innerHTML = `
-      <p class="muted">MasjidKu menghormati privasi Anda. Lokasi hanya diminta saat diperlukan (jadwal sholat, arah kiblat, masjid terdekat) dan tidak dilacak terus-menerus. Data pribadi hanya digunakan untuk fitur personal seperti bookmark dan favorit.</p>
-    `
-    return
-  }
   contentEl.innerHTML = `
-    <p class="muted">Lokasi hanya diminta saat diperlukan dan tidak dilacak terus-menerus. Data pribadi hanya untuk fitur personal (bookmark, favorit, riwayat).</p>
-    <h3 style="margin-top:20px;font-size:13px;color:rgba(27,36,32,0.5);">Ganti Kata Sandi</h3>
-    <form id="form-ganti-sandi" class="manage-form" style="margin-top:8px;">
-      <input type="password" id="new-password" placeholder="Kata sandi baru (min. 6 karakter)" minlength="6" required />
-      <button type="submit" class="btn-primary">Ganti Kata Sandi</button>
-    </form>
-  `
+    <p class="muted">Gunakan kata sandi yang sulit ditebak dan jangan dibagikan kepada siapa pun.</p>
+    <form id="form-ganti-sandi" class="manage-form" autocomplete="off">
+      <label class="adm-label" for="new-password">Kata sandi baru</label>
+      <input type="password" id="new-password" placeholder="Minimal 6 karakter" minlength="6" required />
+      <label class="adm-label" for="new-password2">Ulangi kata sandi baru</label>
+      <input type="password" id="new-password2" placeholder="Ketik ulang kata sandi" minlength="6" required />
+      <p id="pw-error" class="auth-error" role="alert" hidden></p>
+      <p id="pw-ok" class="adm-flash" hidden></p>
+      <button type="submit" class="btn-primary" id="pw-save" style="margin-top:14px;width:100%;">Ganti Kata Sandi</button>
+    </form>`
   document.getElementById('form-ganti-sandi').addEventListener('submit', async (e) => {
     e.preventDefault()
-    const newPassword = document.getElementById('new-password').value
-    const { error } = await supabase.auth.updateUser({ password: newPassword })
-    if (error) { alert(error.message); return }
-    alert('Kata sandi berhasil diganti.')
+    const errEl = document.getElementById('pw-error')
+    const okEl = document.getElementById('pw-ok')
+    errEl.hidden = true
+    okEl.hidden = true
+    const p1 = document.getElementById('new-password').value
+    const p2 = document.getElementById('new-password2').value
+    if (p1.length < 6) { errEl.textContent = 'Kata sandi minimal 6 karakter.'; errEl.hidden = false; return }
+    if (p1 !== p2) { errEl.textContent = 'Kata sandi baru dan ulangannya tidak sama.'; errEl.hidden = false; return }
+    const btn = document.getElementById('pw-save')
+    btn.disabled = true
+    const { error } = await supabase.auth.updateUser({ password: p1 })
+    btn.disabled = false
+    if (error) { errEl.textContent = 'Gagal mengganti: ' + error.message; errEl.hidden = false; return }
+    okEl.textContent = 'Kata sandi berhasil diganti.'
+    okEl.hidden = false
     e.target.reset()
+  })
+}
+
+// ---- Pengaturan ----
+async function loadAkunPengaturan(uid) {
+  const contentEl = document.getElementById('akun-detail-content')
+  let lokasi = 'Belum ada'
+  if (uid) {
+    const { data: ps } = await supabase.from('prayer_settings').select('*').eq('user_id', uid).maybeSingle()
+    if (ps && ps.latitude) lokasi = Number(ps.latitude).toFixed(3) + ', ' + Number(ps.longitude).toFixed(3)
+  }
+  contentEl.innerHTML = `
+    <div class="settings-row"><span>Metode Perhitungan</span><b>Kemenag (Indonesia)</b></div>
+    <div class="settings-row"><span>Lokasi Tersimpan</span><b>${escapeHtml(lokasi)}</b></div>
+    <p class="muted" style="margin-top:12px;">${uid
+      ? 'Lokasi otomatis diperbarui saat Anda membuka halaman Waktu &amp; Kiblat dengan izin lokasi aktif.'
+      : 'Masuk ke akun agar lokasi dan preferensi jadwal sholat Anda tersimpan.'}</p>
+    <p class="adm-section-title">Adzan</p>
+    <div class="akun-list" style="margin-top:0;">
+      <button class="akun-item" type="button" id="pengaturan-adzan">
+        <span class="akun-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4Z"/><path d="M10 21h4"/></svg></span>
+        <span class="akun-label">Atur Adzan Otomatis</span><span class="akun-chev">›</span>
+      </button>
+    </div>
+    <p class="muted" style="margin-top:10px;font-size:12px;">Adzan otomatis tersedia di aplikasi Android MasjidKu. Pengaturannya ada di halaman Waktu &amp; Kiblat.</p>`
+  document.getElementById('pengaturan-adzan').addEventListener('click', async () => {
+    await openWaktuScreen()
+    setTimeout(() => { const el = document.getElementById('adzan-section'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 600)
+  })
+}
+
+// ---- Bantuan ----
+async function loadAkunBantuan(uid) {
+  const contentEl = document.getElementById('akun-detail-content')
+  const faqs = [
+    ['Bagaimana melihat jadwal sholat dan arah kiblat?', 'Di Beranda, ketuk "Lihat Semua" pada kartu jadwal sholat. Izinkan akses lokasi agar jadwal sesuai tempat Anda. Untuk arah kiblat, ketuk "Aktifkan Kompas Live" lalu putar HP sampai ikon Ka\'bah tepat di atas.'],
+    ['Bagaimana mengaktifkan adzan otomatis?', 'Fitur ini ada di aplikasi Android MasjidKu. Buka Waktu & Kiblat, cari bagian Adzan Otomatis, aktifkan, lalu izinkan notifikasi. Agar tidak terlewat, atur baterai MasjidKu menjadi "Tanpa pembatasan" di Pengaturan HP.'],
+    ['Bagaimana mencari masjid terdekat?', 'Buka tab Masjid, ketuk "Cari Masjid Terdekat dari Lokasi Saya", lalu izinkan akses lokasi. Anda juga bisa menekan "Lihat di Peta" untuk melihat semua masjid di sekitar Anda.'],
+    ['Bagaimana mendaftarkan masjid?', 'Masuk ke akun, buka tab Masjid, lalu ketuk "Tambahkan Masjid". Isi datanya dan tandai lokasi masjid di peta (wajib). Masjid akan tampil untuk semua pengguna setelah diverifikasi admin.'],
+    ['Bagaimana menjadi pengurus masjid?', 'Pengurus masjid ditetapkan oleh admin MasjidKu. Kirimkan permintaan Anda lewat menu Kritik & Saran dengan menyebut nama masjid.'],
+    ["Bagaimana menyimpan bookmark Al-Qur'an dan doa?", "Ketuk ikon bookmark pada ayat atau doa. Semua yang Anda simpan bisa dilihat di Akun, menu Favorit."],
+    ['Bagaimana memakai Tasbih Digital?', 'Di Beranda, ketuk kartu Tasbih Digital lalu "Mulai". Ketuk lingkaran besar untuk menghitung, dan pilih target 33, 99, 100, atau angka sendiri. Suara dan getar bisa dimatikan di layar tasbih.'],
+    ['Bagaimana mengunduh wallpaper dan infografis?', 'Buka menu Koleksi di Beranda atau Fitur Utama, pilih gambar, lalu ketuk tombol Unduh. Setelah itu Anda bisa memasangnya sebagai wallpaper lewat galeri HP.'],
+    ['Saya lupa kata sandi, apa yang harus dilakukan?', 'Di halaman Masuk, ketuk "Lupa kata sandi?" lalu ikuti petunjuknya. Jika sudah masuk dan ingin menggantinya, buka Akun lalu menu Ganti password.'],
+  ]
+  contentEl.innerHTML = faqs.map((f) => '<details class="faq"><summary>' + escapeHtml(f[0]) + '</summary><p>' + escapeHtml(f[1]) + '</p></details>').join('') +
+    `<div class="info-card" style="margin-top:16px;"><h4>Belum menemukan jawabannya?</h4><p>Sampaikan pertanyaan atau kendala Anda, kami akan membacanya.</p>
+     <button class="btn-primary" type="button" id="bantuan-kirim" style="width:100%;">Kirim Kritik &amp; Saran</button></div>`
+  document.getElementById('bantuan-kirim').addEventListener('click', () => openAkunDetail('masukan'))
+}
+
+// ---- Tentang MasjidKu ----
+async function loadAkunTentang(uid) {
+  const contentEl = document.getElementById('akun-detail-content')
+  contentEl.innerHTML = `
+    <div class="tentang-hero">
+      <img src="icon-192.png" alt="Logo MasjidKu" />
+      <h2>MasjidKu</h2>
+      <small>Versi ${APP_VERSION}</small>
+    </div>
+    <div class="info-card"><p>MasjidKu hadir untuk menghadirkan masjid dalam genggaman, menguatkan iman dan kebersamaan umat.</p></div>
+    <div class="info-card"><h4>Fitur utama</h4><ul>
+      <li>Jadwal sholat, arah kiblat, dan adzan otomatis</li>
+      <li>Al-Qur'an, doa, dan Asmaul Husna</li>
+      <li>Direktori masjid, peta lokasi, dan pencarian masjid terdekat</li>
+      <li>Tasbih digital</li>
+      <li>Belajar Islam, sejarah Islam, dan galeri masjid dunia</li>
+      <li>Koleksi wallpaper dan infografis</li>
+    </ul></div>
+    <div class="info-card"><h4>Sumber data</h4><ul>
+      <li>Jadwal sholat dan arah kiblat: layanan Aladhan (metode Kemenag)</li>
+      <li>Al-Qur'an: eQuran.id</li>
+      <li>Peta: © OpenStreetMap contributors</li>
+      <li>Penyimpanan dan akun: Supabase</li>
+    </ul></div>
+    <p class="muted center" style="margin-top:14px;">© ${new Date().getFullYear()} MasjidKu</p>`
+}
+
+// ---- Privasi & Disclaimer ----
+async function loadAkunPrivasi(uid) {
+  const contentEl = document.getElementById('akun-detail-content')
+  contentEl.innerHTML = `
+    <div class="info-card"><h4>Privasi</h4>
+      <p>MasjidKu menghormati privasi Anda.</p>
+      <ul>
+        <li>Lokasi hanya diminta saat diperlukan (jadwal sholat, arah kiblat, masjid terdekat, dan menandai lokasi masjid) dan tidak dilacak terus-menerus.</li>
+        <li>Data akun (nama, email, foto) dipakai untuk fitur personal seperti bookmark, favorit, dan progres belajar Anda.</li>
+        <li>Jika Anda mendaftarkan masjid, nama, alamat, dan titik lokasi masjid akan ditampilkan kepada pengguna lain setelah diverifikasi admin.</li>
+        <li>Kritik dan saran yang Anda kirim dibaca oleh admin MasjidKu.</li>
+      </ul>
+      <p>Untuk mengganti kata sandi, buka menu Ganti password di halaman Akun.</p>
+    </div>
+    <div class="info-card"><h4>Disclaimer</h4>
+      <ul>
+        <li>Jadwal sholat dan arah kiblat dihitung otomatis sesuai lokasi dan bisa berbeda beberapa menit dari jadwal masjid setempat. Ikuti jadwal resmi di tempat Anda. Ketepatan kompas bergantung pada sensor HP.</li>
+        <li>Teks Al-Qur'an, doa, Asmaul Husna, dan materi belajar bersifat informasi umum dan bukan fatwa. Untuk pembahasan hukum agama, rujuklah ulama atau ustadz yang terpercaya.</li>
+        <li>Data masjid dikirim oleh pengguna dan diperiksa oleh admin. Kami berusaha menjaga keakuratannya, namun titik lokasi atau keterangan dapat saja keliru.</li>
+        <li>Jika Anda menemukan konten yang tidak sesuai atau melanggar hak, sampaikan lewat menu Kritik &amp; Saran.</li>
+      </ul>
+    </div>`
+}
+
+// ---- Kritik & Saran ----
+async function loadAkunMasukan(uid) {
+  const contentEl = document.getElementById('akun-detail-content')
+  contentEl.innerHTML = `
+    <p class="muted">Kami membaca setiap masukan. Terima kasih sudah membantu MasjidKu menjadi lebih baik.</p>
+    <form id="fb-form" class="manage-form" autocomplete="off">
+      <label class="adm-label" for="fb-cat">Jenis masukan</label>
+      <select id="fb-cat">
+        <option value="saran">Saran</option>
+        <option value="kritik">Kritik</option>
+        <option value="masalah">Laporan masalah</option>
+        <option value="lainnya">Lainnya</option>
+      </select>
+      <label class="adm-label" for="fb-msg">Pesan Anda</label>
+      <textarea id="fb-msg" rows="6" maxlength="2000" placeholder="Tulis kritik, saran, atau masalah yang Anda alami..."></textarea>
+      <p class="adm-hint"><span id="fb-count">0</span>/2000 karakter</p>
+      <p id="fb-error" class="auth-error" role="alert" hidden></p>
+      <p id="fb-ok" class="adm-flash" hidden></p>
+      <button type="submit" class="btn-primary" id="fb-send" style="margin-top:14px;width:100%;">Kirim</button>
+    </form>`
+  const msgEl = document.getElementById('fb-msg')
+  msgEl.addEventListener('input', () => { document.getElementById('fb-count').textContent = msgEl.value.length })
+  document.getElementById('fb-form').addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const errEl = document.getElementById('fb-error')
+    const okEl = document.getElementById('fb-ok')
+    const btn = document.getElementById('fb-send')
+    errEl.hidden = true
+    okEl.hidden = true
+    const message = msgEl.value.trim()
+    if (message.length < 5) { errEl.textContent = 'Tuliskan pesan Anda minimal 5 karakter.'; errEl.hidden = false; return }
+    btn.disabled = true
+    btn.textContent = 'Mengirim...'
+    const { data: { user } } = await supabase.auth.getUser()
+    const { error } = await supabase.from('kritik_saran').insert({
+      user_id: uid,
+      user_name: (document.getElementById('akun-name').textContent || '').slice(0, 80),
+      user_email: user && user.email ? user.email : null,
+      category: document.getElementById('fb-cat').value,
+      message
+    })
+    if (error) {
+      btn.disabled = false
+      btn.textContent = 'Kirim'
+      errEl.textContent = /does not exist|schema cache/i.test(error.message)
+        ? 'Fitur ini belum aktif. Silakan coba lagi nanti.'
+        : 'Gagal mengirim: ' + error.message
+      errEl.hidden = false
+      return
+    }
+    okEl.textContent = 'Terima kasih! Masukan Anda sudah terkirim.'
+    okEl.hidden = false
+    msgEl.value = ''
+    document.getElementById('fb-count').textContent = '0'
+    btn.textContent = 'Terkirim ✓'
+    setTimeout(() => { btn.disabled = false; btn.textContent = 'Kirim' }, 8000)
   })
 }
 
@@ -5840,6 +6077,7 @@ function admSetTab(tab) {
   else if (tab === 'pengurus') admLoadPengurus('daftar')
   else if (tab === 'kegiatan') admLoadEvents()
   else if (tab === 'pengumuman') admLoadAnn()
+  else if (tab === 'masukan') admLoadMasukan()
   else if (tab === 'pengguna') admLoadUsers()
   else admLoadCrud(tab)
 }
@@ -5877,7 +6115,7 @@ async function admRenderRingkasan() {
   const token = admToken
   admEl.body.innerHTML = '<div class="empty-state">Memuat ringkasan...</div>'
   const today = admToday()
-  const [masjid, pending, verified, noMgr, users, admins, mgrs, evUp, evAll, ann, gal, doa, belajar, ceramah, sejarah, galeri, kolW, kolI, noLoc] = await Promise.all([
+  const [masjid, pending, verified, noMgr, users, admins, mgrs, evUp, evAll, ann, gal, doa, belajar, ceramah, sejarah, galeri, kolW, kolI, noLoc, fbNew] = await Promise.all([
     admCount('masjids'),
     admCount('masjids', (q) => q.eq('verification_status', 'pending')),
     admCount('masjids', (q) => q.eq('verification_status', 'verified')),
@@ -5896,7 +6134,8 @@ async function admRenderRingkasan() {
     admCount('galeri_masjid_dunia'),
     admCount('koleksi_media', (q) => q.eq('type', 'wallpaper')),
     admCount('koleksi_media', (q) => q.eq('type', 'infografis')),
-    admCount('masjids', (q) => q.is('latitude', null))
+    admCount('masjids', (q) => q.is('latitude', null)),
+    admCount('kritik_saran', (q) => q.eq('status', 'baru'))
   ])
   if (token !== admToken) return
   admEl.body.innerHTML = `
@@ -5913,6 +6152,7 @@ async function admRenderRingkasan() {
       ${admStat(users, 'Pengguna terdaftar', 'pengguna')}
       ${admStat(admins, 'Admin', 'pengguna')}
       ${admStat(mgrs, 'Penugasan pengurus', 'pengurus')}
+      ${admStat(fbNew, 'Masukan baru', 'masukan', fbNew)}
     </div>
     <p class="adm-section-title">Aktivitas masjid</p>
     <div class="adm-stats" style="margin-top:0;">
@@ -6495,6 +6735,76 @@ async function admDeleteKol(id) {
   await admLoadKoleksi()
 }
 
+// ----- Masukan (Kritik & Saran) -----
+admState.fb = []
+admState.fbFilter = 'baru'
+const ADM_FB_CAT = { saran: 'Saran', kritik: 'Kritik', masalah: 'Laporan masalah', lainnya: 'Lainnya' }
+
+async function admLoadMasukan() {
+  const token = admToken
+  admEl.body.innerHTML = '<div class="empty-state">Memuat masukan...</div>'
+  const { data, error } = await supabase.from('kritik_saran').select('*').order('created_at', { ascending: false }).limit(500)
+  if (token !== admToken) return
+  if (error) {
+    const msg = error.message || 'terjadi kesalahan'
+    admEl.body.innerHTML = '<div class="empty-state tall">Gagal memuat: ' + escapeHtml(msg) + '<br><small>' +
+      (/does not exist|schema cache/i.test(msg) ? 'Tabel Masukan belum dibuat. Jalankan file supabase-masukan.sql di Supabase.' : 'Kalau ini soal izin akses, jalankan file supabase-masukan.sql di Supabase.') + '</small></div>'
+    return
+  }
+  admState.fb = data || []
+  const flash = admState.flash
+  admState.flash = ''
+  const f = admState.fbFilter
+  admEl.body.innerHTML = `
+    ${flash ? '<p class="adm-flash">' + escapeHtml(flash) + '</p>' : ''}
+    <div class="adm-sub">
+      <button class="adm-tab ${f === 'baru' ? 'active' : ''}" type="button" data-ffilter="baru">Baru</button>
+      <button class="adm-tab ${f === 'dibaca' ? 'active' : ''}" type="button" data-ffilter="dibaca">Sudah dibaca</button>
+      <button class="adm-tab ${f === 'all' ? 'active' : ''}" type="button" data-ffilter="all">Semua</button>
+    </div>
+    <input id="adm-search" class="search-input" placeholder="Cari isi pesan atau nama..." style="margin-top:12px;" />
+    <p class="muted adm-count" id="adm-count"></p>
+    <div class="manage-list" id="adm-list"></div>`
+  admRenderMasukan()
+}
+
+function admRenderMasukan() {
+  const kw = (document.getElementById('adm-search').value || '').trim().toLowerCase()
+  const f = admState.fbFilter
+  const rows = admState.fb.filter((r) => (f === 'all' || r.status === f) &&
+    (!kw || String(r.message || '').toLowerCase().includes(kw) || String(r.user_name || '').toLowerCase().includes(kw) || String(r.user_email || '').toLowerCase().includes(kw)))
+  document.getElementById('adm-count').textContent = rows.length + ' masukan'
+  document.getElementById('adm-list').innerHTML = rows.length
+    ? rows.map((r) => {
+        const d = r.created_at ? new Date(r.created_at) : null
+        const when = d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) : ''
+        return `
+      <div class="adm-item">
+        <div class="adm-item-row"><div class="adm-item-main">
+          <b>${escapeHtml(ADM_FB_CAT[r.category] || r.category)}${r.status === 'baru' ? '<span class="adm-badge">BARU</span>' : ''}</b>
+          <small>${escapeHtml(r.user_name || 'Pengguna')}${r.user_email ? ' · ' + escapeHtml(r.user_email) : ''}</small>
+          <small>${escapeHtml(when)}</small>
+        </div></div>
+        <p class="adm-item-text" style="white-space:pre-wrap;">${escapeHtml(r.message)}</p>
+        <div class="adm-item-actions">
+          ${r.status === 'baru' ? '<button class="adm-btn" type="button" data-act="fb-read" data-id="' + escapeHtml(String(r.id)) + '">✓ Tandai dibaca</button>' : ''}
+          <button class="adm-btn danger" type="button" data-act="fb-del" data-id="${escapeHtml(String(r.id))}">🗑️ Hapus</button>
+        </div>
+      </div>`
+      }).join('')
+    : '<div class="empty-state">Tidak ada masukan.</div>'
+}
+
+async function admMarkRead(id) {
+  const row = admState.fb.find((r) => String(r.id) === String(id))
+  if (!row) return
+  const { data, error } = await supabase.from('kritik_saran').update({ status: 'dibaca' }).eq('id', row.id).select('id')
+  if (error) { alert('Gagal: ' + admWriteHint(error)); return }
+  if (!data || !data.length) { alert('Tidak ada perubahan tersimpan. Kemungkinan izin admin di Supabase belum diatur.'); return }
+  row.status = 'dibaca'
+  admRenderMasukan()
+}
+
 // ----- Pengguna -----
 async function admLoadUsers() {
   const token = admToken
@@ -6848,6 +7158,13 @@ admEl.body.addEventListener('click', (e) => {
     admRenderKoleksi()
     return
   }
+  const ff = e.target.closest('[data-ffilter]')
+  if (ff) {
+    admState.fbFilter = ff.dataset.ffilter
+    document.querySelectorAll('[data-ffilter]').forEach((b) => b.classList.toggle('active', b === ff))
+    admRenderMasukan()
+    return
+  }
   const pv = e.target.closest('[data-pview]')
   if (pv) {
     admState.pView = pv.dataset.pview
@@ -6884,6 +7201,8 @@ admEl.body.addEventListener('click', (e) => {
   else if (act === 'import-back') admOpenImport(true)
   else if (act === 'import-save') admImportSave()
   else if (act === 'cancel-import') admLoadCrud('doa')
+  else if (act === 'fb-read') admMarkRead(btn.dataset.id)
+  else if (act === 'fb-del') admDeleteSimple('kritik_saran', btn.dataset.id, 'masukan ini', admLoadMasukan, admState.fb)
   else if (act === 'kol-upload') admOpenKolUpload()
   else if (act === 'kol-edit') admOpenKolEdit(btn.dataset.id)
   else if (act === 'kol-del') admDeleteKol(btn.dataset.id)
@@ -6900,6 +7219,7 @@ admEl.body.addEventListener('input', (e) => {
   else if (t === 'pengurus') admRenderPengurusList()
   else if (t === 'kegiatan') admRenderEvents()
   else if (t === 'pengumuman') admRenderAnn()
+  else if (t === 'masukan') admRenderMasukan()
   else if (t === 'koleksi') admRenderKoleksi()
   else admRenderList()
 })
