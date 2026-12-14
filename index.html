@@ -907,6 +907,22 @@ button.adm-stat{cursor:pointer;}
 .map-popup b{display:block;font-size:14px;}
 .map-popup small{display:block;color:#555;margin:2px 0 6px;}
 .map-popup button{border:none;background:var(--brand);color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer;}
+
+/* ---- Arah Kiblat (tampilan baru) ---- */
+.qibla-card{display:flex;flex-direction:column;align-items:center;margin-top:10px;}
+.qibla-btn{width:100%;}
+.qibla-btn.on{background:var(--brand-light);color:var(--brand-dark);box-shadow:none;}
+.qibla-status{margin:12px 0 0;text-align:center;font-size:13px;line-height:1.5;color:rgba(27,36,32,0.7);}
+.qibla-status.ok{color:#166534;font-weight:800;font-size:15px;}
+.qibla-dial{position:relative;width:min(320px,86vw);aspect-ratio:1;margin-top:14px;}
+.qibla-dial svg{width:100%;height:100%;display:block;overflow:visible;transition:filter .25s ease;}
+.qibla-card.aligned .qibla-dial svg{filter:drop-shadow(0 0 14px rgba(34,197,94,0.6));}
+.qibla-card.aligned .q-ring{stroke:#22C55E;}
+.qibla-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#fff;text-align:center;}
+.qibla-center b{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;}
+.qibla-center span{font-size:14px;font-weight:700;opacity:0.9;margin-top:2px;}
+.qibla-center small{font-size:12px;font-weight:700;color:var(--gold);margin-top:6px;min-height:15px;}
+#qibla-degree-label{margin-top:10px;text-align:center;}
 </style>
 </head>
 <body>
@@ -1385,7 +1401,7 @@ button.adm-stat{cursor:pointer;}
 
 <!-- ===================== WAKTU & KIBLAT (standalone screen) ===================== -->
 <section id="screen-waktu" class="screen">
-  <div class="app-shell" style="padding:40px 20px 24px;">
+  <div class="app-shell" style="padding:40px 20px calc(96px + env(safe-area-inset-bottom, 0px));">
     <button class="back-btn" id="waktu-back-to-app">‹ Kembali</button>
     <h1 class="page-title">Waktu & Kiblat</h1>
     <p class="muted" id="waktu-location-label">Mendeteksi lokasi Anda...</p>
@@ -1446,12 +1462,27 @@ button.adm-stat{cursor:pointer;}
 
     <div class="detail-section">
       <h3>Arah Kiblat</h3>
-      <div class="qibla-box">
-        <div class="qibla-compass" id="qibla-compass">
-          <div class="qibla-needle" id="qibla-needle">🕋</div>
+      <div class="qibla-card" id="qibla-card">
+        <button class="btn-primary qibla-btn" id="btn-enable-compass" type="button">Aktifkan Kompas Live</button>
+        <p class="qibla-status" id="qibla-status" role="status" aria-live="polite">Ketuk tombol di atas, lalu putar HP sampai ikon Ka'bah tepat di atas. Letakkan HP mendatar dan jauhkan dari benda logam.</p>
+        <div class="qibla-dial" id="qibla-compass">
+          <svg viewBox="0 0 340 340" role="img" aria-label="Kompas arah kiblat">
+            <defs>
+              <radialGradient id="qibla-grad" cx="50%" cy="45%" r="62%"><stop offset="0" stop-color="#1F8A5F"/><stop offset="1" stop-color="#0A3D2A"/></radialGradient>
+            </defs>
+            <circle class="q-ring" cx="170" cy="170" r="142" fill="url(#qibla-grad)" stroke="#D4A94A" stroke-width="4"/>
+            <circle cx="170" cy="170" r="100" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+            <g id="qibla-ticks"></g>
+            <g id="qibla-letters" fill="#fff" font-size="17" font-weight="800" text-anchor="middle" dominant-baseline="central"></g>
+            <polygon points="170,72 161,94 179,94" fill="#D4A94A" stroke="#fff" stroke-width="1.5"/>
+            <g id="qibla-needle">
+              <circle r="19" fill="#D4A94A" stroke="#fff" stroke-width="3"/>
+              <text text-anchor="middle" dominant-baseline="central" font-size="20">🕋</text>
+            </g>
+          </svg>
+          <div class="qibla-center"><b id="qibla-big">—</b><span id="qibla-cardinal"></span><small id="qibla-heading"></small></div>
         </div>
         <p id="qibla-degree-label">Menghitung arah kiblat...</p>
-        <button class="btn-secondary" id="btn-enable-compass" style="margin-top:10px;">Aktifkan Kompas Live</button>
       </div>
     </div>
   </div>
@@ -3284,6 +3315,83 @@ async function loadPrayerAndHijri() {
   }
 }
 
+// ----- Arah Kiblat: tampilan kompas baru -----
+const QIBLA_C = 170
+const qiblaState = { dir: null, heading: null, smooth: null, aligned: false, sawAbsolute: false }
+const qiblaEl = {
+  card: document.getElementById('qibla-card'),
+  ticks: document.getElementById('qibla-ticks'),
+  letters: document.getElementById('qibla-letters'),
+  needle: document.getElementById('qibla-needle'),
+  big: document.getElementById('qibla-big'),
+  cardinal: document.getElementById('qibla-cardinal'),
+  heading: document.getElementById('qibla-heading'),
+  status: document.getElementById('qibla-status'),
+  btn: document.getElementById('btn-enable-compass')
+}
+const QIBLA_IDLE_TEXT = "Ketuk tombol di atas, lalu putar HP sampai ikon Ka'bah tepat di atas. Letakkan HP mendatar dan jauhkan dari benda logam."
+const QIBLA_LETTERS = [['U', 0], ['T', 90], ['S', 180], ['B', 270]]
+const qiblaRad = (d) => (d * Math.PI) / 180
+
+function qiblaBuild() {
+  let t = ''
+  for (let a = 0; a < 360; a += 5) {
+    if (a % 90 === 0) continue
+    const major = a % 30 === 0
+    const r1 = 140
+    const r2 = major ? 126 : 133
+    const x1 = QIBLA_C + r1 * Math.sin(qiblaRad(a))
+    const y1 = QIBLA_C - r1 * Math.cos(qiblaRad(a))
+    const x2 = QIBLA_C + r2 * Math.sin(qiblaRad(a))
+    const y2 = QIBLA_C - r2 * Math.cos(qiblaRad(a))
+    t += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) +
+      '" stroke="' + (major ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.4)') + '" stroke-width="' + (major ? 2.5 : 1.5) + '" stroke-linecap="round"/>'
+  }
+  // penanda Utara (segitiga emas di sisi cakram)
+  t += '<polygon points="170,128 163,141 177,141" fill="#D4A94A"/>'
+  qiblaEl.ticks.innerHTML = t
+  qiblaEl.letters.innerHTML = QIBLA_LETTERS.map((l) => '<text data-a="' + l[1] + '">' + l[0] + '</text>').join('')
+}
+function qiblaCardinalName(deg) {
+  const names = ['Utara', 'Timur Laut', 'Timur', 'Tenggara', 'Selatan', 'Barat Daya', 'Barat', 'Barat Laut']
+  return names[Math.round(deg / 45) % 8]
+}
+
+function qiblaRender() {
+  const s = qiblaState
+  const hd = s.heading == null ? 0 : s.heading
+  const dialRot = -hd
+  qiblaEl.ticks.setAttribute('transform', 'rotate(' + dialRot.toFixed(1) + ' ' + QIBLA_C + ' ' + QIBLA_C + ')')
+  qiblaEl.letters.querySelectorAll('text').forEach((tx) => {
+    const sa = Number(tx.dataset.a) + dialRot
+    tx.setAttribute('x', (QIBLA_C + 112 * Math.sin(qiblaRad(sa))).toFixed(1))
+    tx.setAttribute('y', (QIBLA_C - 112 * Math.cos(qiblaRad(sa))).toFixed(1))
+  })
+  if (s.dir == null) {
+    qiblaEl.needle.style.display = 'none'
+    return
+  }
+  const sa = s.dir + dialRot
+  qiblaEl.needle.style.display = ''
+  qiblaEl.needle.setAttribute('transform', 'translate(' + (QIBLA_C + 150 * Math.sin(qiblaRad(sa))).toFixed(1) + ' ' + (QIBLA_C - 150 * Math.cos(qiblaRad(sa))).toFixed(1) + ')')
+  qiblaEl.big.textContent = s.dir.toFixed(1) + '°'
+  qiblaEl.cardinal.textContent = qiblaCardinalName(s.dir)
+  if (s.heading == null) {
+    qiblaEl.heading.textContent = ''
+    return
+  }
+  qiblaEl.heading.textContent = 'Arah HP: ' + Math.round(s.heading) + '°'
+  const diff = ((s.dir - s.heading + 540) % 360) - 180
+  const aligned = Math.abs(diff) <= 5
+  if (aligned && !s.aligned && navigator.vibrate) { try { navigator.vibrate(40) } catch (e) { /* abaikan */ } }
+  s.aligned = aligned
+  qiblaEl.card.classList.toggle('aligned', aligned)
+  qiblaEl.status.classList.toggle('ok', aligned)
+  qiblaEl.status.textContent = aligned
+    ? "Sejajar dengan kiblat ✓"
+    : 'Putar HP ke ' + (diff > 0 ? 'kanan ' : 'kiri ') + Math.abs(Math.round(diff)) + '° sampai ikon Ka\'bah tepat di atas'
+}
+
 async function loadQibla() {
   const coords = await resolveWaktuCoords()
   try {
@@ -3291,7 +3399,8 @@ async function loadQibla() {
     const json = await res.json()
     const direction = json.data.direction
     document.getElementById('qibla-degree-label').textContent = `${direction.toFixed(1)}° dari Utara`
-    document.getElementById('qibla-needle').style.transform = `rotate(${direction}deg)`
+    qiblaState.dir = direction
+    qiblaRender()
     return direction
   } catch (err) {
     document.getElementById('qibla-degree-label').textContent = 'Gagal menghitung arah kiblat.'
@@ -3308,17 +3417,30 @@ document.getElementById('btn-enable-compass').addEventListener('click', async ()
       if (perm !== 'granted') return
     } catch (e) { return }
   }
-  window.addEventListener('deviceorientationabsolute', handleOrientation, true)
-  window.addEventListener('deviceorientation', handleOrientation, true)
+  if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', handleOrientation, true)
+  else window.addEventListener('deviceorientation', handleOrientation, true)
   document.getElementById('btn-enable-compass').textContent = 'Kompas Aktif ✓'
+  qiblaEl.btn.classList.add('on')
 })
 
 function handleOrientation(e) {
   if (qiblaBaseDirection == null) return
-  const heading = e.webkitCompassHeading != null ? e.webkitCompassHeading : 360 - (e.alpha || 0)
-  const relative = (qiblaBaseDirection - heading + 360) % 360
-  document.getElementById('qibla-needle').style.transform = `rotate(${relative}deg)`
+  const isAbs = e.type === 'deviceorientationabsolute' || e.absolute === true
+  if (isAbs) qiblaState.sawAbsolute = true
+  else if (qiblaState.sawAbsolute && e.webkitCompassHeading == null) return
+  if (e.webkitCompassHeading == null && e.alpha == null) return
+  const raw = e.webkitCompassHeading != null ? e.webkitCompassHeading : 360 - (e.alpha || 0)
+  // haluskan getaran sensor (rata-rata melingkar)
+  if (qiblaState.smooth == null) qiblaState.smooth = ((raw % 360) + 360) % 360
+  else {
+    const d = ((raw - qiblaState.smooth + 540) % 360) - 180
+    qiblaState.smooth = (qiblaState.smooth + d * 0.3 + 360) % 360
+  }
+  qiblaState.heading = qiblaState.smooth
+  qiblaRender()
 }
+qiblaBuild()
+qiblaRender()
 
 async function openWaktuScreen() {
   showScreen('waktu')
