@@ -4520,6 +4520,86 @@ function akunContentEl() {
 }
 const APP_VERSION = '1.0'
 
+// ---- Info perangkat & diagnosa adzan (untuk uji di banyak HP) ----
+async function akunDeviceInfo() {
+  let model = ''
+  let platform = ''
+  try {
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      const v = await navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion'])
+      model = v.model || ''
+      platform = v.platformVersion || ''
+    }
+  } catch (e) { /* abaikan */ }
+  const ua = navigator.userAgent || ''
+  const am = /Android\s([\d.]+)/.exec(ua)
+  const androidVer = platform || (am ? am[1] : '?')
+  if (!model) {
+    const mm = /Android\s[\d.]+;\s*([^;)]+)/.exec(ua)
+    model = mm ? mm[1].trim() : '?'
+  }
+  const native = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+  return { model, androidVer, native }
+}
+async function akunDeviceSummary() {
+  const d = await akunDeviceInfo()
+  return d.model + ', Android ' + d.androidVer + ', ' + (d.native ? 'APK' : 'Web') + ' v' + APP_VERSION
+}
+function akunFmtTime(d) {
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes())
+}
+async function akunDiagnose() {
+  const d = await akunDeviceInfo()
+  const rows = []
+  const lines = []
+  const add = (label, value, state) => { rows.push({ label, value, state }); lines.push(label + ': ' + value) }
+  add('HP', d.model)
+  add('Android', d.androidVer)
+  add('Aplikasi', (d.native ? 'APK' : 'Web') + ' v' + APP_VERSION)
+  const LN = d.native && typeof adzanPlugin === 'function' ? adzanPlugin() : null
+  if (LN) {
+    try {
+      const p = await LN.checkPermissions()
+      add('Izin notifikasi', p.display === 'granted' ? 'Diizinkan' : 'Belum diizinkan (' + p.display + ')', p.display === 'granted' ? 'ok' : 'bad')
+    } catch (e) { add('Izin notifikasi', 'Tidak terbaca', 'warn') }
+    try {
+      const x = await LN.checkExactNotificationSetting()
+      add('Alarm tepat waktu', x.exact_alarm === 'granted' ? 'Diizinkan' : 'Belum diizinkan (' + x.exact_alarm + ')', x.exact_alarm === 'granted' ? 'ok' : 'bad')
+    } catch (e) { add('Alarm tepat waktu', 'Tidak terbaca', 'warn') }
+  }
+  add('Adzan otomatis', adzanState.enabled ? 'Aktif' : 'Mati', adzanState.enabled ? 'ok' : 'warn')
+  if (adzanState.enabled) {
+    const on = Object.keys(adzanState.prayers).filter((k) => adzanState.prayers[k])
+    add('Waktu sholat aktif', on.length ? on.join(', ') : 'Tidak ada', on.length ? 'ok' : 'warn')
+    add('Suara adzan', ADZAN_VOICES[adzanState.voice] ? ADZAN_VOICES[adzanState.voice].label : adzanState.voice)
+  }
+  add('Jadwal terakhir diperbarui', adzanState.lastScheduled ? akunFmtTime(new Date(adzanState.lastScheduled)) : 'Belum pernah', adzanState.lastScheduled ? 'ok' : 'warn')
+  if (LN) {
+    try {
+      const pend = await LN.getPending()
+      const list = (pend && pend.notifications) || []
+      const times = list.map((n) => (n.schedule && n.schedule.at ? new Date(n.schedule.at) : null)).filter((t) => t && !isNaN(t) && t > new Date()).sort((a, b) => a - b)
+      add('Alarm terjadwal', String(list.length), list.length ? 'ok' : (adzanState.enabled ? 'bad' : 'warn'))
+      if (times.length) add('Adzan berikutnya', akunFmtTime(times[0]), 'ok')
+    } catch (e) { add('Alarm terjadwal', 'Tidak terbaca', 'warn') }
+  }
+  return { rows, text: 'Laporan uji MasjidKu\n' + lines.join('\n') }
+}
+async function akunCopyText(text) {
+  try { await navigator.clipboard.writeText(text); return true } catch (e) {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    let ok = false
+    try { ok = document.execCommand('copy') } catch (err) { /* abaikan */ }
+    ta.remove()
+    return ok
+  }
+}
+
 // ---- Favorit (gabungan Masjid, Al-Qur'an, Doa) ----
 async function loadAkunFavorit(uid) {
   const contentEl = document.getElementById('akun-detail-content')
@@ -4603,6 +4683,44 @@ async function loadAkunPengaturan(uid) {
     await openWaktuScreen()
     setTimeout(() => { const el = document.getElementById('adzan-section'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 600)
   })
+
+  if (typeof adzanIsNative !== 'undefined' && adzanIsNative) {
+    contentEl.insertAdjacentHTML('beforeend', `
+      <p class="adm-section-title">Diagnosa Adzan</p>
+      <div class="info-card" id="diag-box"><p class="muted">Memeriksa...</p></div>
+      <button class="btn-secondary" type="button" id="diag-refresh" style="width:100%;">🔄 Periksa lagi</button>
+      <button class="btn-secondary" type="button" id="diag-copy" style="width:100%;margin-top:10px;">📋 Salin laporan</button>
+      <button class="btn-primary" type="button" id="diag-send" style="width:100%;margin-top:10px;">Kirim lewat Kritik &amp; Saran</button>
+      <p class="muted" id="diag-msg" style="margin-top:10px;" aria-live="polite"></p>
+      <p class="muted" style="font-size:12px;">Penghemat baterai tidak bisa dibaca aplikasi. Pastikan di Pengaturan HP → Aplikasi → MasjidKu → Baterai dipilih "Tanpa pembatasan".</p>`)
+    let report = ''
+    const say = (t) => { const m = document.getElementById('diag-msg'); if (m) m.textContent = t }
+    const run = async () => {
+      const box = document.getElementById('diag-box')
+      if (!box) return
+      box.innerHTML = '<p class="muted">Memeriksa...</p>'
+      const r = await akunDiagnose()
+      report = r.text
+      box.innerHTML = r.rows.map((x) => '<div class="settings-row"><span>' + escapeHtml(x.label) + '</span><b>' +
+        (x.state === 'ok' ? '✅ ' : x.state === 'bad' ? '❌ ' : x.state === 'warn' ? '⚠️ ' : '') + escapeHtml(x.value) + '</b></div>').join('')
+    }
+    await run()
+    document.getElementById('diag-refresh').addEventListener('click', run)
+    document.getElementById('diag-copy').addEventListener('click', async () => {
+      say((await akunCopyText(report)) ? 'Laporan disalin ✓' : 'Gagal menyalin. Gunakan tombol Kirim lewat Kritik & Saran.')
+    })
+    document.getElementById('diag-send').addEventListener('click', async () => {
+      await openAkunDetail('masukan')
+      const cat = document.getElementById('fb-cat')
+      const msg = document.getElementById('fb-msg')
+      if (cat && msg) {
+        cat.value = 'masalah'
+        msg.value = report + '\n\nCatatan saya:\n'
+        msg.dispatchEvent(new Event('input'))
+        msg.focus()
+      }
+    })
+  }
 }
 
 // ---- Bantuan ----
@@ -4690,8 +4808,8 @@ async function loadAkunMasukan(uid) {
         <option value="lainnya">Lainnya</option>
       </select>
       <label class="adm-label" for="fb-msg">Pesan Anda</label>
-      <textarea id="fb-msg" rows="6" maxlength="2000" placeholder="Tulis kritik, saran, atau masalah yang Anda alami..."></textarea>
-      <p class="adm-hint"><span id="fb-count">0</span>/2000 karakter</p>
+      <textarea id="fb-msg" rows="6" maxlength="1700" placeholder="Tulis kritik, saran, atau masalah yang Anda alami..."></textarea>
+      <p class="adm-hint"><span id="fb-count">0</span>/1700 karakter. Info HP dan versi aplikasi disertakan otomatis.</p>
       <p id="fb-error" class="auth-error" role="alert" hidden></p>
       <p id="fb-ok" class="adm-flash" hidden></p>
       <button type="submit" class="btn-primary" id="fb-send" style="margin-top:14px;width:100%;">Kirim</button>
@@ -4709,13 +4827,17 @@ async function loadAkunMasukan(uid) {
     if (message.length < 5) { errEl.textContent = 'Tuliskan pesan Anda minimal 5 karakter.'; errEl.hidden = false; return }
     btn.disabled = true
     btn.textContent = 'Mengirim...'
+    let finalMessage = message
+    if (!/Laporan uji MasjidKu/.test(message)) {
+      try { finalMessage = message + '\n\n— Info perangkat: ' + (await akunDeviceSummary()) } catch (err) { /* abaikan */ }
+    }
     const { data: { user } } = await supabase.auth.getUser()
     const { error } = await supabase.from('kritik_saran').insert({
       user_id: uid,
       user_name: (document.getElementById('akun-name').textContent || '').slice(0, 80),
       user_email: user && user.email ? user.email : null,
       category: document.getElementById('fb-cat').value,
-      message
+      message: finalMessage
     })
     if (error) {
       btn.disabled = false
